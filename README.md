@@ -1,10 +1,9 @@
-# HeliBoard
-HeliBoard is a privacy-conscious and customizable open-source keyboard, based on AOSP / OpenBoard.
-Does not use internet permission, and thus is 100% offline.
+# Translate Keyboard
+Translate Keyboard is a privacy-conscious, customizable, and fast open-source Android keyboard.
+Does not use internet permission, and thus is 100% offline and private.
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/helium314.keyboard/)
-[<img src="https://user-images.githubusercontent.com/663460/26973090-f8fdc986-4d14-11e7-995a-e7c5e79ed925.png" alt="Get APK from GitHub" height="80">](https://github.com/HeliBorg/HeliBoard/releases/latest)
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height="80">](https://apt.izzysoft.de/fdroid/index/apk/helium314.keyboard)
+[![Descargar Translate Keyboard APK](https://img.shields.io/badge/Descargar-Translate__Keyboard.apk-success?style=for-the-badge&logo=android&logoColor=white)](https://github.com/starlord1270/translate_Keyboard/releases/latest)
+[<img src="https://user-images.githubusercontent.com/663460/26973090-f8fdc986-4d14-11e7-995a-e7c5e79ed925.png" alt="Get APK from GitHub" height="60">](https://github.com/starlord1270/translate_Keyboard/releases/latest)
 
 ## Table of Contents
 
