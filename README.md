@@ -11,6 +11,7 @@ Translate Keyboard is a privacy-conscious, customizable, and fast open-source An
 
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="60">](https://f-droid.org/packages/helium314.keyboard/)
 [![Descargar Translate Keyboard APK](https://img.shields.io/badge/Descargar-Translate__Keyboard.apk-success?style=for-the-badge&logo=android&logoColor=white)](https://github.com/starlord1270/translate_Keyboard/releases/latest)
+[![Descargas en GitHub](https://img.shields.io/github/downloads/starlord1270/translate_Keyboard/total?style=for-the-badge&color=success)](https://github.com/starlord1270/translate_Keyboard/releases)
 [<img src="https://user-images.githubusercontent.com/663460/26973090-f8fdc986-4d14-11e7-995a-e7c5e79ed925.png" alt="Get APK from GitHub" height="60">](https://github.com/starlord1270/translate_Keyboard/releases/latest)
 
 
