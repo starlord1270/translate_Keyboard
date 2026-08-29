@@ -11,16 +11,52 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
+import androidx.core.content.ContextCompat
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.edit
 import androidx.core.net.toUri
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
@@ -29,42 +65,228 @@ import helium314.keyboard.latin.settings.DebugSettings
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SpannableStringUtils
+import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.previewDark
+import helium314.keyboard.settings.SearchScreen
+import helium314.keyboard.settings.Setting
+import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.SettingsContainer
 import helium314.keyboard.settings.SettingsWithoutKey
-import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.preferences.Preference
-import helium314.keyboard.settings.SearchSettingsScreen
-import helium314.keyboard.settings.SettingsActivity
-import helium314.keyboard.latin.utils.Theme
-import helium314.keyboard.latin.utils.previewDark
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import androidx.core.content.edit
 import java.util.Locale
 
 @Composable
 fun AboutScreen(
     onClickBack: () -> Unit,
 ) {
-    val items = listOf(
-        SettingsWithoutKey.APP,
-        SettingsWithoutKey.VERSION,
-        SettingsWithoutKey.LICENSE,
-        SettingsWithoutKey.HIDDEN_FEATURES,
-        SettingsWithoutKey.GITHUB_WIKI,
-        SettingsWithoutKey.COMMUNITY_LINKS,
-        SettingsWithoutKey.GITHUB,
-        SettingsWithoutKey.SAVE_LOG,
-    )
-    SearchSettingsScreen(
+    val ctx = LocalContext.current
+    val prefs = ctx.prefs()
+    var debugTapCount by rememberSaveable { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+
+    val logLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
+        val uri = result.data?.data ?: return@rememberLauncherForActivityResult
+        scope.launch(Dispatchers.IO) {
+            ctx.getActivity()?.contentResolver?.openOutputStream(uri)?.use { os ->
+                os.writer().use { writer ->
+                    val logcat = Runtime.getRuntime().exec("logcat -d -b all *:W").inputStream.use { it.reader().readText() }
+                    val internal = Log.getLog().joinToString("\n")
+                    writer.write(logcat + "\n\n" + internal)
+                }
+            }
+        }
+    }
+
+    SearchScreen(
         onClickBack = onClickBack,
-        title = stringResource(R.string.settings_screen_about),
-        settings = items
+        title = { Text(stringResource(R.string.settings_screen_about)) },
+        content = {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // 1. Logo Superior (cropped_circle_image.png)
+                Image(
+                    painter = painterResource(R.drawable.ic_about_logo),
+                    contentDescription = "Logo",
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(CircleShape)
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = stringResource(R.string.english_ime_name),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = stringResource(R.string.app_slogan),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Gray,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // 2. Cuadrícula de 6 Botones Circulares de Acciones
+                // Fila 1 (4 Botones)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    DashboardActionButton(
+                        iconRes = R.drawable.ic_settings_about_github,
+                        label = "GitHub",
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Links.GITHUB.toUri())
+                            ctx.startActivity(intent)
+                        }
+                    )
+                    DashboardActionButton(
+                        iconRes = R.drawable.ic_settings_about_wiki,
+                        label = "Wiki",
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Links.WIKI_URL.toUri())
+                            ctx.startActivity(intent)
+                        }
+                    )
+                    DashboardActionButton(
+                        iconRes = R.drawable.ic_settings_about_community,
+                        label = "Comunidad",
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Links.COMMUNITY_LINKS.toUri())
+                            ctx.startActivity(intent)
+                        }
+                    )
+                    DashboardActionButton(
+                        iconRes = R.drawable.ic_settings_about_hidden_features,
+                        label = "Feedback",
+                        onClick = {
+                            val feedbackUrl = "${Links.GITHUB}/issues/new"
+                            val intent = Intent(Intent.ACTION_VIEW, feedbackUrl.toUri())
+                            ctx.startActivity(intent)
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Fila 2 (2 Botones Restantes)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    DashboardActionButton(
+                        iconRes = R.drawable.ic_settings_about_license,
+                        label = "Licencia",
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Links.LICENSE.toUri())
+                            ctx.startActivity(intent)
+                        }
+                    )
+                    Spacer(modifier = Modifier.size(24.dp))
+                    DashboardActionButton(
+                        iconRes = R.drawable.ic_settings_about_log,
+                        label = "Guardar Log",
+                        onClick = {
+                            val date = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Calendar.getInstance().time)
+                            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                                .addCategory(Intent.CATEGORY_OPENABLE)
+                                .putExtra(
+                                    Intent.EXTRA_TITLE,
+                                    ctx.getString(R.string.english_ime_name).replace(" ", "_") + "_log_$date.txt"
+                                )
+                                .setType("text/plain")
+                            logLauncher.launch(intent)
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                // 3. Versión de la App al Final (Empujada al fondo con Spacer weight)
+                Text(
+                    text = stringResource(R.string.version_text, BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    color = Color.Gray,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .padding(bottom = 24.dp)
+                        .clickable {
+                            if (prefs.getBoolean(DebugSettings.PREF_SHOW_DEBUG_SETTINGS, Defaults.PREF_SHOW_DEBUG_SETTINGS) || BuildConfig.DEBUG)
+                                return@clickable
+                            debugTapCount++
+                            if (debugTapCount >= 5) {
+                                prefs.edit { putBoolean(DebugSettings.PREF_SHOW_DEBUG_SETTINGS, true) }
+                                Toast.makeText(ctx, R.string.prefs_debug_settings_enabled, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                )
+            }
+        },
+        filteredItems = { SettingsActivity.settingsContainer.filter(it) },
+        itemContent = { it.Preference() }
     )
+}
+
+@Composable
+private fun DashboardActionButton(
+    iconRes: Int,
+    label: String,
+    onClick: () -> Unit
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.padding(horizontal = 4.dp)
+    ) {
+        Surface(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(CircleShape)
+                .clickable { onClick() },
+            color = Color(0xFF1E2430),
+            shape = CircleShape
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = label,
+                    tint = Color.White,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+            color = Color.White.copy(alpha = 0.9f),
+            textAlign = TextAlign.Center
+        )
+    }
 }
 
 fun createAboutSettings(context: Context) = listOf(
@@ -114,8 +336,6 @@ fun createAboutSettings(context: Context) = listOf(
             name = it.title,
             description = it.description,
             onClick = {
-                // Compose dialogs are in a rather sad state. They don't understand HTML, and don't scroll without customization.
-                // this should be re-done in compose, but... bah
                 val link = ("<a href=\"https://developer.android.com/reference/android/content/Context#createDeviceProtectedStorageContext()\">"
                         + ctx.getString(R.string.hidden_features_text) + "</a>")
                 val message = ctx.getString(R.string.hidden_features_message, link)

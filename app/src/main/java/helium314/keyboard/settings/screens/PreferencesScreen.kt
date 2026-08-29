@@ -3,12 +3,35 @@ package helium314.keyboard.settings.screens
 
 import android.content.Context
 import android.media.AudioManager
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
@@ -18,20 +41,21 @@ import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
-import helium314.keyboard.settings.preferences.ListPreference
-import helium314.keyboard.settings.Setting
-import helium314.keyboard.settings.preferences.ReorderSwitchPreference
+import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
+import helium314.keyboard.settings.initPreview
+import helium314.keyboard.settings.preferences.ListPreference
+import helium314.keyboard.settings.preferences.Preference
+import helium314.keyboard.settings.preferences.ReorderSwitchPreference
 import helium314.keyboard.settings.preferences.SliderPreference
 import helium314.keyboard.settings.preferences.SwitchPreference
-import helium314.keyboard.latin.utils.Theme
-import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.SwitchPreferenceWithEmojiDictWarning
-import helium314.keyboard.latin.utils.previewDark
 
 @Composable
 fun PreferencesScreen(
@@ -88,6 +112,29 @@ fun PreferencesScreen(
         title = stringResource(R.string.settings_screen_preferences),
         settings = items
     )
+}
+
+private fun triggerNativeDeviceVibration(context: Context, durationMs: Long) {
+    try {
+        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+            vibratorManager?.defaultVibrator ?: (context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator)
+        } else {
+            context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+
+        vibrator?.let {
+            if (it.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    it.vibrate(VibrationEffect.createOneShot(durationMs.coerceAtLeast(10L), VibrationEffect.DEFAULT_AMPLITUDE))
+                } else {
+                    it.vibrate(durationMs.coerceAtLeast(10L))
+                }
+            }
+        }
+    } catch (e: Exception) {
+        Log.e("PreferencesScreen", "Error triggering native vibration", e)
+    }
 }
 
 fun createPreferencesSettings(context: Context) = listOf(
@@ -206,31 +253,73 @@ fun createPreferencesSettings(context: Context) = listOf(
         ) { ClipboardDao.getInstance(ctx)?.cleanupFiles(ctx.prefs()) }
     },
     Setting(context, Settings.PREF_VIBRATION_DURATION_SETTINGS, R.string.prefs_keypress_vibration_duration_settings) { setting ->
-        SliderPreference(
-            name = setting.title,
-            key = setting.key,
-            default = Defaults.PREF_VIBRATION_DURATION_SETTINGS,
-            description = {
-                if (it < 0) stringResource(R.string.settings_system_default)
-                else stringResource(R.string.abbreviation_unit_milliseconds, it.toString())
-            },
-            range = -1f..100f,
-            onValueChanged = { it?.let { AudioAndHapticFeedbackManager.getInstance().vibrate(it.toLong()) } }
-        )
+        val ctx = LocalContext.current
+        val prefs = ctx.prefs()
+        Column {
+            SliderPreference(
+                name = setting.title,
+                key = setting.key,
+                default = Defaults.PREF_VIBRATION_DURATION_SETTINGS,
+                description = {
+                    if (it < 0) stringResource(R.string.settings_system_default)
+                    else stringResource(R.string.abbreviation_unit_milliseconds, it.toString())
+                },
+                range = -1f..100f,
+                onValueChanged = { it?.let { triggerNativeDeviceVibration(ctx, it.toLong()) } }
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        val duration = prefs.getInt(Settings.PREF_VIBRATION_DURATION_SETTINGS, 20)
+                        triggerNativeDeviceVibration(ctx, duration.toLong().coerceAtLeast(25L))
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                ) {
+                    Text("Probar Vibración en Vivo", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
     },
     Setting(context, Settings.PREF_KEYPRESS_SOUND_VOLUME, R.string.prefs_keypress_sound_volume_settings) { setting ->
-        val audioManager = LocalContext.current.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        SliderPreference(
-            name = setting.title,
-            key = setting.key,
-            default = Defaults.PREF_KEYPRESS_SOUND_VOLUME,
-            description = {
-                if (it < 0) stringResource(R.string.settings_system_default)
-                else (it * 100).toInt().toString()
-            },
-            range = -0.01f..1f,
-            onValueChanged = { it?.let { audioManager.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, it) } }
-        )
+        val ctx = LocalContext.current
+        val audioManager = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val prefs = ctx.prefs()
+        Column {
+            SliderPreference(
+                name = setting.title,
+                key = setting.key,
+                default = Defaults.PREF_KEYPRESS_SOUND_VOLUME,
+                description = {
+                    if (it < 0) stringResource(R.string.settings_system_default)
+                    else (it * 100).toInt().toString()
+                },
+                range = -0.01f..1f,
+                onValueChanged = { it?.let { audioManager.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, it) } }
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        val vol = prefs.getFloat(Settings.PREF_KEYPRESS_SOUND_VOLUME, 0.4f).coerceAtLeast(0.1f)
+                        audioManager.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, vol)
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                ) {
+                    Text("Probar Sonido de Tecla", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
     },
 )
 

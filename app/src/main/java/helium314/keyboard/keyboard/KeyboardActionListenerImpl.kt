@@ -31,6 +31,10 @@ import helium314.keyboard.latin.utils.GestureDataGatheringSettings
 import helium314.keyboard.latin.utils.RecapitalizeMode
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.translation.TranslationManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inputLogic: InputLogic) : KeyboardActionListener {
@@ -105,6 +109,21 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
         when (primaryCode) {
+            KeyCode.TRANSLATE_TEXT -> {
+                handleTranslation()
+                return
+            }
+            KeyCode.TRANSLATE_CYCLE_LANG -> {
+                val newLang = TranslationManager.getInstance(latinIME).cycleTargetLanguage()
+                val langName = when(newLang) {
+                    "es" -> "Español"
+                    "en" -> "Inglés"
+                    "pt" -> "Portugués"
+                    else -> newLang.uppercase()
+                }
+                android.widget.Toast.makeText(latinIME, "Traducción hacia: $langName", android.widget.Toast.LENGTH_SHORT).show()
+                return
+            }
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.TOGGLE_INCOGNITO_MODE -> {
                 settings.toggleAlwaysIncognitoMode()
@@ -503,6 +522,50 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 } else if (value == MetaPressState.PRESSED) {
                     metaPressStates[key] = MetaPressState.UNSET_ON_RELEASE
                 }
+            }
+        }
+    }
+
+    private fun handleTranslation() {
+        val ic = connection
+        val selectedText = ic.getSelectedText(0)?.toString()
+
+        var textToTranslate = ""
+        var deleteLengthBefore = 0
+
+        if (!selectedText.isNullOrEmpty()) {
+            textToTranslate = selectedText
+        } else {
+            val textBefore = ic.getTextBeforeCursor(2000, 0)?.toString() ?: ""
+            if (textBefore.isNotEmpty()) {
+                val sentenceStart = textBefore.lastIndexOfAny(charArrayOf('.', '!', '?', '\n')).let { if (it == -1) 0 else it + 1 }
+                textToTranslate = textBefore.substring(sentenceStart)
+                deleteLengthBefore = textToTranslate.length
+                textToTranslate = textToTranslate.trimStart()
+            }
+        }
+
+        if (textToTranslate.isBlank()) {
+            android.widget.Toast.makeText(latinIME, "Escribe una oración o selecciona texto para traducir", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val manager = TranslationManager.getInstance(latinIME)
+        val targetLangName = when(manager.targetLanguage) {
+            "es" -> "Español"
+            "en" -> "Inglés"
+            "pt" -> "Portugués"
+            else -> manager.targetLanguage.uppercase()
+        }
+
+        CoroutineScope(Dispatchers.Main).launch {
+            val translated = manager.translateText(textToTranslate)
+            if (translated.isNotBlank()) {
+                if (deleteLengthBefore > 0) {
+                    ic.deleteTextBeforeCursor(deleteLengthBefore)
+                }
+                ic.commitText(translated, 1)
+                android.widget.Toast.makeText(latinIME, "Traducido a $targetLangName", android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }

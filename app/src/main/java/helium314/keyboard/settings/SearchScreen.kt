@@ -70,38 +70,27 @@ fun SearchSettingsScreen(
                 Scaffold(
                     contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)
                 ) { innerPadding ->
-                    Column(
-                        Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
+                    val validItems = remember(settings) { settings.filterNotNull() }
+                    LazyColumn(
+                        modifier = Modifier.padding(innerPadding)
                     ) {
-                        settings.forEach {
-                            if (it is Int) {
-                                PreferenceCategory(stringResource(it))
-                            } else {
-                                // this only animates appearing prefs
-                                // a solution would be using a list(visible to key)
-                                AnimatedVisibility(visible = it != null) {
-                                    if (it != null)
-                                        SettingsActivity.settingsContainer[it]?.Preference()
+                        items(
+                            items = validItems,
+                            key = { item ->
+                                when (item) {
+                                    is Int -> "cat_$item"
+                                    is String -> "pref_$item"
+                                    else -> item.hashCode().toString()
                                 }
+                            }
+                        ) { item ->
+                            if (item is Int) {
+                                PreferenceCategory(stringResource(item))
+                            } else {
+                                SettingsActivity.settingsContainer[item]?.Preference()
                             }
                         }
                     }
-                    // lazyColumn has janky scroll for a while (not sure why compose gets smoother after a while)
-                    // maybe related to unnecessary recompositions? but even for just displaying text it's there
-                    // didn't manage to improve things with @Immutable list wrapper and other lazy list hints
-                    // so for now: just use "normal" Column
-                    //  even though it takes up to ~50% longer to load it's much better UX
-                    //  and the missing appear animations could be added
-    //                LazyColumn {
-    //                    items(prefs.filterNotNull(), key = { it }) {
-    //                        Box(Modifier.animateItem()) {
-    //                            if (it is Int)
-    //                                PreferenceCategory(stringResource(it))
-    //                            else
-    //                                SettingsActivity.settingsContainer[it]!!.Preference()
-    //                        }
-    //                    }
-    //                }
                 }
             }
         },
@@ -142,40 +131,15 @@ fun <T: Any?> SearchScreen(
                 color = MaterialTheme.colorScheme.surfaceContainer,
             ) {
                 Column {
-                    TopAppBar(
-                        title = title,
-                        windowInsets = WindowInsets(0),
-                        navigationIcon = {
-                            BackButton {
-                                if (showSearch) setShowSearch(false)
-                                else onClickBack()
+                    if (showSearch) {
+                        TopAppBar(
+                            title = title,
+                            windowInsets = WindowInsets(0),
+                            navigationIcon = {
+                                BackButton { setShowSearch(false) }
                             }
-                        },
-                        actions = {
-                            if (icon == null)
-                                IconButton(onClick = { setShowSearch(!showSearch) }) { SearchIcon() }
-                            else
-                                icon()
-                            if (menu != null)
-                                Box {
-                                    var showMenu by remember { mutableStateOf(false) }
-                                    IconButton(
-                                        onClick = { showMenu = true }
-                                    ) { Icon(painterResource(R.drawable.ic_arrow_left), "menu", Modifier.rotate(-90f)) }
-                                    DropdownMenu(
-                                        expanded = showMenu,
-                                        onDismissRequest = { showMenu = false }
-                                    ) {
-                                        menu.forEach {
-                                            DropdownMenuItem(
-                                                text = { Text(it.first) },
-                                                onClick = { showMenu = false; it.second() }
-                                            )
-                                        }
-                                    }
-                                }
-                        },
-                    )
+                        )
+                    }
                     ExpandableSearchField(
                         expanded = showSearch,
                         onDismiss = { setShowSearch(false) },

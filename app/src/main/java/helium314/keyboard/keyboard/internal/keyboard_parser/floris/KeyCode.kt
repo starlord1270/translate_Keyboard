@@ -128,6 +128,8 @@ object KeyCode {
 
     // heliboard only codes
     const val SYMBOL_ALPHA =              -10001
+    const val TRANSLATE_TEXT =            -10010
+    const val TRANSLATE_CYCLE_LANG =      -10011
     const val TOGGLE_ONE_HANDED_MODE =    -10002
     const val TOGGLE_ONE_HANDED_MODE_2 =  -10003 // does the same as TOGGLE_ONE_HANDED_MODE (used to be start & stop)
     const val SWITCH_ONE_HANDED_MODE =    -10004

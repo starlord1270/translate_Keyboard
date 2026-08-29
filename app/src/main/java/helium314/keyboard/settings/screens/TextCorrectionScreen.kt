@@ -6,18 +6,42 @@ import android.content.Context
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.permissions.PermissionsUtil
@@ -62,11 +86,10 @@ fun TextCorrectionScreen(
         SettingsWithoutKey.EDIT_PERSONAL_DICTIONARY,
         R.string.settings_category_correction,
         Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE,
-        Settings.PREF_AUTO_CORRECTION,
+        Settings.PREF_AUTO_CORRECT_CONFIDENCE,
         if (autocorrectEnabled) Settings.PREF_MORE_AUTO_CORRECTION else null,
         if (autocorrectEnabled) Settings.PREF_AUTOCORRECT_SHORTCUTS else null,
         if (autocorrectEnabled) Settings.PREF_AUTOCORRECT_CAPITALIZED_SUGGESTION else null,
-        if (autocorrectEnabled) Settings.PREF_AUTO_CORRECT_CONFIDENCE else null,
         if (autocorrectEnabled) Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT else null,
         Settings.PREF_AUTO_CAP,
         R.string.settings_category_space,
@@ -137,20 +160,70 @@ fun createCorrectionSettings(context: Context) = listOf(
         SwitchPreference(it, Defaults.PREF_AUTOCORRECT_CAPITALIZED_SUGGESTION)
     },
     Setting(context, Settings.PREF_AUTO_CORRECT_CONFIDENCE, R.string.auto_correction_confidence) { setting ->
-        SliderPreference(
-            name = setting.title,
-            key = setting.key,
-            default = Defaults.PREF_AUTO_CORRECT_CONFIDENCE,
-            range = 0f..1f,
-            description = {
-                val text = when (it) {
-                    in 0f..0.40f -> stringResource(R.string.auto_correction_threshold_mode_modest)
-                    in 0f..0.80f -> stringResource(R.string.auto_correction_threshold_mode_aggressive)
-                    else -> stringResource(R.string.auto_correction_threshold_mode_very_aggressive)
+        val ctx = LocalContext.current
+        val prefs = ctx.prefs()
+        var currentConfidence by remember {
+            mutableFloatStateOf(prefs.getFloat(setting.key, Defaults.PREF_AUTO_CORRECT_CONFIDENCE))
+        }
+
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Text(
+                text = "Nivel de Agresividad de Autocorrección",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+            )
+
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(
+                    listOf(
+                        "🔴 Desactivado" to 0.0f,
+                        "🟡 Suave" to 0.30f,
+                        "🔵 Inteligente" to 0.65f,
+                        "🟢 Agresivo" to 0.90f
+                    )
+                ) { (title, confidenceValue) ->
+                    val isSelected = Math.abs(currentConfidence - confidenceValue) < 0.15f
+                    val borderColor by animateColorAsState(
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.2f),
+                        label = "border"
+                    )
+
+                    Surface(
+                        modifier = Modifier
+                            .size(width = 120.dp, height = 54.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .border(
+                                border = BorderStroke(if (isSelected) 2.dp else 1.dp, borderColor),
+                                shape = RoundedCornerShape(14.dp)
+                            )
+                            .clickable {
+                                currentConfidence = confidenceValue
+                                prefs.edit {
+                                    putFloat(setting.key, confidenceValue)
+                                    putBoolean(Settings.PREF_AUTO_CORRECTION, confidenceValue > 0.05f)
+                                }
+                                KeyboardSwitcher.getInstance().reloadKeyboard()
+                            },
+                        color = Color(0xFF141820)
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize().padding(8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 12.sp),
+                                color = Color.White
+                            )
+                        }
+                    }
                 }
-                "${(it * 1000).toInt().toFloat() / 1000} ($text)"
             }
-        )
+        }
     },
     Setting(context, Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT, R.string.backspace_reverts_autocorrect) {
         SwitchPreference(it, Defaults.PREF_BACKSPACE_REVERTS_AUTOCORRECT)

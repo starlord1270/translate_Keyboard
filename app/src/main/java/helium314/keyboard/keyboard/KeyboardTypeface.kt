@@ -66,6 +66,20 @@ object KeyboardTypeface {
         return cachedCustomFontFamily
     }
 
+    private var cachedOutfitTypeface: Typeface? = null
+
+    private fun getOutfitTypeface(): Typeface {
+        if (cachedOutfitTypeface == null) {
+            val context = Settings.getCurrentContext()
+            if (context != null) {
+                runCatching {
+                    cachedOutfitTypeface = androidx.core.content.res.ResourcesCompat.getFont(context, helium314.keyboard.latin.R.font.outfit)
+                }
+            }
+        }
+        return cachedOutfitTypeface ?: Typeface.DEFAULT
+    }
+
     @JvmStatic
     fun resolve(
         text: CharSequence?,
@@ -75,7 +89,7 @@ object KeyboardTypeface {
         return if (emojiTypeface != null && text != null && isEmoji(text)) {
             emojiTypeface
         } else {
-            customTypeface() ?: defaultTypeface
+            customTypeface() ?: getOutfitTypeface()
         }
     }
 

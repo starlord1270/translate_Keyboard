@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
@@ -32,6 +36,7 @@ import helium314.keyboard.settings.screens.SecondaryLayoutScreen
 import helium314.keyboard.settings.screens.SubtypeScreen
 import helium314.keyboard.settings.screens.TextCorrectionScreen
 import helium314.keyboard.settings.screens.ToolbarScreen
+import helium314.keyboard.settings.screens.TranslationScreen
 import helium314.keyboard.settings.screens.gesturedata.GestureDataScreen
 import helium314.keyboard.settings.screens.gesturedata.ReviewScreen
 import kotlinx.coroutines.CoroutineScope
@@ -46,12 +51,14 @@ fun SettingsNavHost(
     startDestination: String? = null,
 ) {
     val navController = rememberNavController()
-    val dir = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val target = SettingsDestination.navTarget.collectAsState()
 
-    // duration does not change when system setting changes, but that's rare enough to not care
-    val duration = (250 * getTransitionAnimationScale(LocalContext.current)).toInt()
-    val animation = tween<IntOffset>(durationMillis = duration)
+    val animScale = getTransitionAnimationScale(LocalContext.current)
+    val duration = (300 * animScale).toInt()
+
+    val enterDirection = if (isRtl) AnimatedContentTransitionScope.SlideDirection.End else AnimatedContentTransitionScope.SlideDirection.Start
+    val exitDirection = if (isRtl) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
 
     fun goBack() {
         if (!navController.popBackStack()) onClickBack()
@@ -60,10 +67,30 @@ fun SettingsNavHost(
     NavHost(
         navController = navController,
         startDestination = startDestination ?: SettingsDestination.Settings,
-        enterTransition = { slideInHorizontally(initialOffsetX = { +it * dir }, animationSpec = animation) },
-        exitTransition = { slideOutHorizontally(targetOffsetX = { -it * dir }, animationSpec = animation) },
-        popEnterTransition = { slideInHorizontally(initialOffsetX = { -it * dir }, animationSpec = animation) },
-        popExitTransition = { slideOutHorizontally(targetOffsetX = { +it * dir }, animationSpec = animation) }
+        enterTransition = {
+            slideIntoContainer(
+                towards = enterDirection,
+                animationSpec = tween(duration, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(duration))
+        },
+        exitTransition = {
+            slideOutOfContainer(
+                towards = enterDirection,
+                animationSpec = tween(duration, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(duration))
+        },
+        popEnterTransition = {
+            slideIntoContainer(
+                towards = exitDirection,
+                animationSpec = tween(duration, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(duration))
+        },
+        popExitTransition = {
+            slideOutOfContainer(
+                towards = exitDirection,
+                animationSpec = tween(duration, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(duration))
+        }
     ) {
         composable(SettingsDestination.Settings) {
             MainSettingsScreen(
@@ -78,6 +105,7 @@ fun SettingsNavHost(
                 onClickLanguage = { navController.navigate(SettingsDestination.Languages) },
                 onClickLayouts = { navController.navigate(SettingsDestination.Layouts) },
                 onClickDictionaries = { navController.navigate(SettingsDestination.Dictionaries) },
+                onClickTranslation = { navController.navigate(SettingsDestination.Translation) },
                 onClickBack = ::goBack,
             )
         }
@@ -92,6 +120,9 @@ fun SettingsNavHost(
         }
         composable(SettingsDestination.Toolbar) {
             ToolbarScreen(onClickBack = ::goBack)
+        }
+        composable(SettingsDestination.Translation) {
+            TranslationScreen(onClickBack = ::goBack)
         }
         composable(SettingsDestination.GestureTyping) {
             GestureTypingScreen(onClickBack = ::goBack)
@@ -150,6 +181,7 @@ object SettingsDestination {
     const val TextCorrection = "text_correction"
     const val Preferences = "preferences"
     const val Toolbar = "toolbar"
+    const val Translation = "translation"
     const val GestureTyping = "gesture_typing"
     const val DataGathering = "data_gathering" // remove when data gathering phase is done (end of 2026 latest)
     const val DataReview = "data_review" // remove when data gathering phase is done (end of 2026 latest)
