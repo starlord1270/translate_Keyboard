@@ -128,8 +128,6 @@ object KeyCode {
 
     // heliboard only codes
     const val SYMBOL_ALPHA =              -10001
-    const val TRANSLATE_TEXT =            -10010
-    const val TRANSLATE_CYCLE_LANG =      -10011
     const val TOGGLE_ONE_HANDED_MODE =    -10002
     const val TOGGLE_ONE_HANDED_MODE_2 =  -10003 // does the same as TOGGLE_ONE_HANDED_MODE (used to be start & stop)
     const val SWITCH_ONE_HANDED_MODE =    -10004
@@ -187,6 +185,14 @@ object KeyCode {
     const val BACKGROUND_GATHERING_TEMP_OFF =-10053 // will be useless after removal of gesture data gathering (keep for compatibility)
     const val DPAD =                      -10054
 
+    // Translate Keyboard (fork) specific codes. They MUST NOT collide with any code used above,
+    // otherwise existing keys silently trigger the wrong action (this happened with -10010/-10011,
+    // which are PAGE_UP/PAGE_DOWN).
+    const val TRANSLATE_TEXT =            -10055
+    const val TRANSLATE_CYCLE_LANG =      -10056
+    const val TOGGLE_THEME =              -10057
+    const val TOGGLE_BACKGROUND_IMAGE =   -10058
+
     // Valid in popups and for toolbar key long press only
     const val KEY_REPEAT =                -11000
 
@@ -213,7 +219,8 @@ object KeyCode {
         MEDIA_PREVIOUS, VOL_UP, VOL_DOWN, MUTE, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, BACK,
         TIMESTAMP, CTRL_LEFT, CTRL_RIGHT, ALT_LEFT, ALT_RIGHT, META_LEFT, META_RIGHT, SEND_INTENT_ONE, SEND_INTENT_TWO,
         SEND_INTENT_THREE, EMOJI_SEARCH, INLINE_EMOJI_SEARCH_DONE, META_LOCK,
-        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD,
+        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD, TRANSLATE_TEXT, TRANSLATE_CYCLE_LANG,
+        TOGGLE_THEME, TOGGLE_BACKGROUND_IMAGE,
         -> this
 
         KEY_REPEAT if (longPress) -> this

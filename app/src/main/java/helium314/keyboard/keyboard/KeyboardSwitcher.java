@@ -802,4 +802,16 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
             // in tests isInputViewShown returns true, but showWindow throws "IllegalStateException: Window token is not set yet."
         }
     }
+
+    /** Reloads keyboard geometry (height/padding/scale) immediately without closing the IME window. */
+    public void reloadKeyboardLive() {
+        if (mLatinIME == null || !mLatinIME.isInputViewShown()
+                || mCurrentInputView == null || mThemeContext == null
+                || mLatinIME.getCurrentInputEditorInfo() == null) {
+            mThemeNeedsReload = true;
+            return;
+        }
+        KeyboardLayoutSet.Companion.onKeyboardThemeChanged();
+        reloadKeyboard();
+    }
 }

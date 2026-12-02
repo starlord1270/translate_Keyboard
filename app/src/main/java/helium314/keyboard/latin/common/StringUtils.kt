@@ -214,7 +214,7 @@ fun decodeBase36(string: String) = BigInteger(string, 36).toByteArray().decodeTo
 
 fun containsValueWhenSplit(string: String?, value: String, split: String): Boolean {
     if (string == null) return false
-    return string.split(split).contains(value)
+    return string.splitToSequence(split).any { it == value }
 }
 
 /** converts comma-separates character pairs into a list of codepoint-pair-arrays (sorted by first codepoint) */
@@ -246,7 +246,11 @@ fun mightBeEmoji(text: CharSequence): Boolean {
 fun isEmoji(c: Int): Boolean = mightBeEmoji(c) && isEmoji(newSingleCodePointString(c))
 
 /** returns whether the text is a single emoji */
-fun isEmoji(text: CharSequence): Boolean = text.toString().isSingleGrapheme && mightBeEmoji(text) && text.matches(singleEmojiRegex)
+fun isEmoji(text: CharSequence): Boolean {
+    if (!mightBeEmoji(text)) return false
+    val str = text as? String ?: text.toString()
+    return str.isSingleGrapheme && str.matches(singleEmojiRegex)
+}
 
 // from https://github.com/chattymin/Pebble/blob/main/pebble/src/main/java/com/chattymin/pebble/LocalBreakIterator.kt, Apache-2.0 license
 // there is more potentially useful code like String.graphemeLength (should be graphemeCount though)
@@ -256,7 +260,8 @@ private val LocalBreakIterator = ThreadLocal<BreakIterator>().apply {
     set(BreakIterator.getCharacterInstance(Locale.ROOT))
 }
 
-private val localBreakIterator: BreakIterator = LocalBreakIterator.get() ?: initBreakIterator()
+private val localBreakIterator: BreakIterator
+    get() = LocalBreakIterator.get() ?: initBreakIterator()
 
 private fun initBreakIterator() = BreakIterator.getCharacterInstance(Locale.ROOT).also {
     LocalBreakIterator.set(it)

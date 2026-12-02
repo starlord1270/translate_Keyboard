@@ -47,7 +47,7 @@
     <string name="subtype_en_GB">Inglés (Reino Unido)</string>
     <string name="subtype_en_US">Inglés (EE.UU.)</string>
     <string name="subtype_es_US">"Español (EE.UU.)"</string>
-    <string name="subtype_hi_Latn">inglés indio</string>
+    <string name="subtype_hi_Latn">Hinglish</string>
     <string name="subtype_sr_Latn">"Serbio (latino)"</string>
     <string name="subtype_generic_traditional">%s (Tradicional)</string>
     <string name="subtype_generic_compact">%s (Compacto)</string>
@@ -87,7 +87,7 @@
     <string name="user_dict_settings_add_shortcut_option_name">"Acceso directo:"</string>
     <string name="user_dict_settings_add_locale_option_name">"Idioma:"</string>
     <string name="user_dict_settings_add_word_hint">"Escribe una palabra"</string>
-    <string name="user_dict_settings_add_shortcut_hint">"Introducir"</string>
+    <string name="user_dict_settings_add_shortcut_hint">"Acceso directo opcional"</string>
     <string name="user_dict_settings_edit_dialog_title">"Editar palabra"</string>
     <string name="user_dict_settings_all_languages">"Todos los idiomas"</string>
     <string name="user_dict_settings_more_languages">"Más idiomas…"</string>
@@ -95,12 +95,12 @@
     <string name="number_row_summary">Mostrar siempre la fila de números</string>
     <string name="settings_category_additional_keys">Teclas adicionales</string>
     <string name="prefs_long_press_keyboard_to_change_lang">Cambiar método de entrada con la barra espaciadora</string>
-    <string name="prefs_long_press_keyboard_to_change_lang_summary">Al presionar por mucho tiempo la barra espaciadora, aparecerá el menú de selección del método de entrada</string>
-    <string name="spell_checker_service_name">Corrector ortográfico de HeliBoard</string>
-    <string name="android_spell_checker_settings">Ajustes del corrector ortográfico de HeliBoard</string>
+    <string name="prefs_long_press_keyboard_to_change_lang_summary">Al mantener pulsada la barra espaciadora, aparecerá el menú de selección del método de entrada</string>
+    <string name="spell_checker_service_name">Corrector ortográfico de Translate Keyboard</string>
+    <string name="android_spell_checker_settings">Ajustes del corrector ortográfico de Translate Keyboard</string>
     <string name="prefs_keyboard_height_scale">Escala de altura del teclado</string>
     <string name="delete_swipe">Borrar deslizando</string>
-    <string name="delete_swipe_summary">Deslice el dedo por la tecla Borrar para seleccionar y eliminar porciones más grandes de texto de una vez</string>
+    <string name="delete_swipe_summary">Desliza el dedo por la tecla Borrar para seleccionar y eliminar porciones más grandes de texto de una vez</string>
     <string name="prefs_force_incognito_mode_summary">Desactiva el aprendizaje de nuevas palabras</string>
     <string name="incognito">Forzar el modo incógnito</string>
     <string name="more_keys_strip_description">Más teclas</string>
@@ -108,7 +108,7 @@
     <string name="settings_category_correction">Correcciones</string>
     <string name="settings_category_experimental">Experimental</string>
     <string name="settings_category_input">Entrada</string>
-    <string name="ime_settings">Ajustes de HeliBoard</string>
+    <string name="ime_settings">Ajustes de Translate Keyboard</string>
     <string name="settings_category_suggestions">Sugerencias</string>
     <string name="settings_category_miscellaneous">Otros</string>
     <string name="number_row">Fila de números</string>
@@ -143,6 +143,13 @@
     <string name="prefs_always_show_suggestions">Mostrar siempre sugerencias</string>
     <string name="more_autocorrect_summary">Activa la autocorrección incluso en los campos de texto que no la solicitan explícitamente</string>
     <string name="backup_restore_title">Copia de seguridad y restauración</string>
+    <string name="backup_folder_title">Carpeta de copias de seguridad</string>
+    <string name="backup_folder_current">Carpeta: %1$s</string>
+    <string name="backup_folder_ask_every_time">Preguntar ubicación cada vez (toca para elegir)</string>
+    <string name="backup_folder_selected">Carpeta configurada: %1$s</string>
+    <string name="backup_change_folder">Cambiar carpeta</string>
+    <string name="backup_clear_folder">Preguntar siempre</string>
+    <string name="backup_saved_in_folder">Copia guardada en %1$s</string>
     <string name="backup_error">Error de copia de seguridad: %s</string>
     <string name="restore_error">Error al restaurar la copia de seguridad: %s</string>
     <string name="button_backup">Copia de seguridad</string>
@@ -181,14 +188,14 @@
     <string name="no_dictionary_dont_show_again_button">No ver de nuevo</string>
     <string name="button_load_custom">Cargar archivo</string>
     <string name="file_read_error">Error al leer archivo</string>
-    <string name="delete_layout">¿Desea borrar el diseño personalizado %s?</string>
+    <string name="delete_layout">¿Realmente quieres borrar el diseño personalizado %s?</string>
     <string name="dictionary_link_text">aquí</string>
     <string name="available_dictionary_experimental">%s (experimental)</string>
-    <string name="dictionary_file_error">Error: Archivo no válido</string>
-    <string name="dictionary_file_wrong_script">Error: script incompatible con este teclado</string>
-    <string name="dictionary_load_error">Error al cargar diccionario</string>
-    <string name="user_dict_settings_add_weight_value">Ancho:</string>
-    <string name="user_dict_word_already_present">Esta palabra ya está presente en el diccionario del usuario %s. Por favor, escriba otra.</string>
+    <string name="dictionary_file_error">Error: archivo no válido</string>
+    <string name="dictionary_file_wrong_script">Error: sistema de escritura no compatible con este teclado</string>
+    <string name="dictionary_load_error">Error al cargar el diccionario</string>
+    <string name="user_dict_settings_add_weight_value">Peso:</string>
+    <string name="user_dict_word_already_present">Esta palabra ya está presente en el diccionario del usuario %s. Por favor, escribe otra.</string>
     <string name="user_dict_add_word_button">Añadir una palabra</string>
     <string name="theme_style">Estilo</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">Redondeado</string>
@@ -215,10 +222,10 @@
     <string name="prefs_always_show_suggestions_summary">Ignora la solicitud de otras aplicaciones para desactivar las sugerencias (puede causar problemas)</string>
     <string name="more_autocorrect">Autocorrección ampliada</string>
     <string name="backup_restore_message">Guardar o cargar desde un archivo. Advertencia: la restauración sobrescribirá los datos existentes</string>
-    <string name="load_gesture_library_message">Se necesita la biblioteca para \'%s\'. Las bibliotecas incompatibles pueden causar errores al usar la escritura gestual. \n\nAdvertencia: cargar código externo puede suponer un riesgo para la seguridad. Utiliza solo bibliotecas de fuentes confiables.</string>
+    <string name="load_gesture_library_message">Se necesita la biblioteca para \'%s\'. Las bibliotecas incompatibles pueden causar errores al usar la escritura gestual. \n\nAdvertencia: cargar código externo puede suponer un riesgo para la seguridad. Utiliza solo bibliotecas de fuentes de confianza.</string>
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">Borrar portapapeles</string>
     <string name="button_title_add_custom_layout">Añadir diseño personalizado</string>
-    <string name="message_add_custom_layout">Seleccione un archivo en un formato compatible. La información sobre los formatos está disponible %s.</string>
+    <string name="message_add_custom_layout">Selecciona un archivo en un formato compatible. La información sobre los formatos está disponible %s.</string>
     <string name="layout_error">Error de diseño: %s</string>
     <string name="customize_background_image">Establecer imagen de fondo</string>
     <string name="replace_dictionary_message">¿Realmente quieres reemplazar el diccionario de usuario «%1$s»?\n \nDiccionario actual: \n%2$s \n \nDiccionario nuevo: \n%3$s</string>
@@ -228,7 +235,7 @@
     <string name="dictionary_settings_category">Diccionarios</string>
     <string name="internal_dictionary_summary">Diccionario interno principal</string>
     <string name="license">Licencia de código abierto</string>
-    <string name="add_dictionary">Seleccione un diccionario para añadir. Los diccionarios con formato .dict pueden ser descargados %s.</string>
+    <string name="add_dictionary">Selecciona un diccionario para añadir. Los diccionarios en formato .dict se pueden descargar %s.</string>
     <string name="disable_personalized_dicts_message">Advertencia: Al desactivar esta opción, se borrarán los datos aprendidos</string>
     <string name="language_and_layouts_title">Idiomas y diseños</string>
     <string name="layout_symbols" tools:keep="@string/layout_symbols">Símbolos</string>
@@ -241,14 +248,14 @@
     <string name="settings_screen_appearance">Apariencia</string>
     <string name="action_none">Ninguna</string>
     <string name="toast_msg_clipboard_copy">Contenido copiado</string>
-    <string name="auto_show_toolbar">Mostrar barra de herramientas automaticamente</string>
+    <string name="auto_show_toolbar">Mostrar barra de herramientas automáticamente</string>
     <string name="language_switch_key_behavior">Comportamiento de la tecla de cambio de idioma</string>
     <string name="show_popup_keys_normal">Mostrar variantes definidas en los idiomas del teclado</string>
     <string name="toolbar_keys">Seleccionar teclas de la barra de herramientas</string>
     <string name="split_spacer_scale">Distancia de separación</string>
     <string name="language_switch_key_switch_both">Cambiar ambos</string>
     <string name="prefs_narrow_key_gaps">Espacio estrecho entre teclas</string>
-    <string name="prefs_long_press_symbol_for_numpad">Mantener pulsadas teclas de símbolos para cambiar al teclado numérico</string>
+    <string name="prefs_long_press_symbol_for_numpad">Mantener pulsada la tecla de símbolos para cambiar al teclado numérico</string>
     <string name="prefs_bottom_padding_scale">Escala del relleno inferior</string>
     <string name="select_color_key">Texto de tecla</string>
     <string name="select_color_accent">Acento</string>
@@ -280,23 +287,23 @@
     <string name="hidden_features_summary">Mostrar características que pueden pasar desapercibidas</string>
     <string name="hidden_features_text">almacenamiento protegido del dispositivo</string>
     <string name="emoji" tools:keep="@string/emoji">Emoji</string>
-    <string name="edit_layout">Tocar para editar el layout</string>
+    <string name="edit_layout">Toca para editar la distribución</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Teclas funcionales (Símbolos)</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Teclas funcionales (Más símbolos)</string>
     <string name="day_or_night_night">Noche</string>
     <string name="select_color_spacebar_text">Texto de la barra espaciadora</string>
     <string name="select_color_gesture">Entrada gestual</string>
     <string name="settings_screen_toolbar">Barra de herramientas</string>
-    <string name="show_horizontal_space_swipe">Gesto de deslizar horizontalmente barra espaciadora</string>
-    <string name="show_vertical_space_swipe">Gesto de deslizar verticalmente la barra espaciadora</string>
+    <string name="show_horizontal_space_swipe">Gesto de deslizar horizontalmente sobre la barra espaciadora</string>
+    <string name="show_vertical_space_swipe">Gesto de deslizar verticalmente sobre la barra espaciadora</string>
     <string name="space_swipe_move_cursor_entry">Mover cursor</string>
-    <string name="auto_hide_toolbar">Ocultar barra de herramientas automaticamente</string>
+    <string name="auto_hide_toolbar">Ocultar barra de herramientas automáticamente</string>
     <string name="auto_hide_toolbar_summary">Ocultar barra de herramientas cuando hay sugerencias disponibles</string>
     <string name="select_color_suggestion">Texto de la tira de sugerencias</string>
     <string name="subtype_probhat_bn_BD">%s (Bengalí)</string>
     <string name="subtype_generic_sebeolsik_390">%s (Sebeolsik 390)</string>
     <string name="subtype_generic_sebeolsik_final">%s (Sebeolsik Final)</string>
-    <string name="theme_name_blue_gray" tools:keep="@string/theme_name_blue_gray">Azúl grisáceo</string>
+    <string name="theme_name_blue_gray" tools:keep="@string/theme_name_blue_gray">Azul grisáceo</string>
     <string name="theme_name_chocolate" tools:keep="@string/theme_name_chocolate">Chocolate</string>
     <string name="theme_name_cloudy" tools:keep="@string/theme_name_cloudy">Nuboso</string>
     <string name="theme_name_forest" tools:keep="@string/theme_name_forest">Bosque</string>
@@ -305,7 +312,7 @@
     <string name="auto_show_toolbar_summary">Mostrar la barra de herramientas si se ingresa o selecciona texto</string>
     <string name="subtype_mns">Mansi</string>
     <string name="all_colors_warning">Esta configuración muestra todos los colores que se usan internamente. La lista de colores puede cambiar en cualquier momento. El valor predeterminado se deriva de los colores normales y los nombres no se traducirán.</string>
-    <string name="select_color_key_hint">Texto del indicio de tecla</string>
+    <string name="select_color_key_hint">Texto del símbolo de la tecla</string>
     <string name="select_color_key_background">Fondo de tecla</string>
     <string name="select_color_functional_key_background">Fondo de tecla funcional</string>
     <string name="select_color_spacebar_background">Fondo de la barra espaciadora</string>
@@ -321,7 +328,7 @@
     <string name="layout_number_row" tools:keep="@string/layout_number_row">Fila numérica</string>
     <string name="gesture_fast_typing_cooldown">Intervalo de escritura rápida</string>
     <string name="gesture_fast_typing_cooldown_instant">Iniciar siempre al instante</string>
-    <string name="prefs_space_bar_text">Texto personalizado en la barra de espacio</string>
+    <string name="prefs_space_bar_text">Texto personalizado en la barra espaciadora</string>
     <string name="customize_currencies">Personalizar divisas</string>
     <string name="layout_emoji_bottom_row" tools:keep="@string/layout_emoji_bottom_row">Fila inferior de Emoji</string>
     <string name="layout_clip_bottom_row" tools:keep="@string/layout_clip_bottom_row">Fila inferior del portapapeles</string>
@@ -336,36 +343,36 @@
     <string name="page_up" tools:keep="@string/page_up">Página arriba</string>
     <string name="customize_currencies_detail">Establecer símbolos de moneda principales y hasta 6 secundarios, separados con espacio</string>
     <string name="switch_keyboard_after">Cambiar al teclado principal después de…</string>
-    <string name="after_emoji">Seleccionar emoji en las vista de emojis</string>
+    <string name="after_emoji">Seleccionar un emoji en la vista de emojis</string>
     <string name="after_clip">Seleccionar entrada del historial del portapapeles</string>
-    <string name="after_symbol_and_space">Al presionar Intro o espacio después de otras teclas en la vista de símbolos</string>
+    <string name="after_symbol_and_space">Al pulsar Intro o espacio después de otras teclas en la vista de símbolos</string>
     <string name="space_swipe_toggle_numpad_entry">Alternar teclado numérico</string>
     <string name="remove_redundant_popups_summary">Eliminar las teclas emergentes que están presentes en el diseño base</string>
-    <string name="remove_redundant_popups">Remover emergentes redundantes</string>
+    <string name="remove_redundant_popups">Eliminar teclas emergentes redundantes</string>
     <string name="label_enter_key" tools:keep="@string/label_enter_key">Enter</string>
     <string name="label_tab_key" tools:keep="@string/label_tab_key">Tab</string>
     <string name="label_delete_key" tools:keep="@string/label_delete_key">Eliminar</string>
     <string name="label_shift_key" tools:keep="@string/label_shift_key">Shift</string>
-    <string name="label_shift_key_shifted" tools:keep="@string/label_shift_key_shifted">Shift (mantenido)</string>
-    <string name="label_shift_key_locked" tools:keep="@string/label_shift_key_locked">Caps lock</string>
+    <string name="label_shift_key_shifted" tools:keep="@string/label_shift_key_shifted">Shift (activado)</string>
+    <string name="label_shift_key_locked" tools:keep="@string/label_shift_key_locked">Bloq Mayús</string>
     <string name="label_space_key_for_number_layout" tools:keep="@string/label_space_key_for_number_layout">Espacio (diseño numérico)</string>
     <string name="label_stop_onehanded_mode_key" tools:keep="@string/label_stop_onehanded_mode_key">Salir del modo de una mano</string>
     <string name="label_resize_onehanded_key" tools:keep="@string/label_resize_onehanded_key">Redimensionar modo de una mano</string>
     <string name="label_switch_onehanded_key" tools:keep="@string/label_switch_onehanded_key">Alternar la dirección del modo de una mano</string>
     <string name="label_shortcut_key_disabled" tools:keep="@string/label_shortcut_key_disabled">Entrada de voz desactivada</string>
     <string name="label_toolbar_key" tools:keep="@string/label_toolbar_key">Mostrar / ocultar la barra de herramientas</string>
-    <string name="label_zwj_key" tools:keep="@string/label_zwj_key">Unión con cero-ancho</string>
-    <string name="label_zwnj_key" tools:keep="@string/label_zwnj_key">Sin unión de ancho cero</string>
-    <string name="customize_toolbar_key_codes">Personalizar las teclas de códigos de la barra de herramientas</string>
-    <string name="key_code">Código clave</string>
-    <string name="long_press_code">Código de presión prolongada</string>
+    <string name="label_zwj_key" tools:keep="@string/label_zwj_key">Conector de ancho cero</string>
+    <string name="label_zwnj_key" tools:keep="@string/label_zwnj_key">No conector de ancho cero</string>
+    <string name="customize_toolbar_key_codes">Personalizar los códigos de teclas de la barra de herramientas</string>
+    <string name="key_code">Código de tecla</string>
+    <string name="long_press_code">Código de pulsación prolongada</string>
     <string name="customize_icons">Personalizar iconos</string>
     <string name="show_popup_keys_main">Añadir variantes muy comunes (predeterminado)</string>
     <string name="label_bin" tools:keep="@string/label_bin">Papelera</string>
-    <string name="customize_icons_reset_message">¿Realmente restablecer todos los íconos personalizados?</string>
+    <string name="customize_icons_reset_message">¿Realmente quieres restablecer todos los iconos personalizados?</string>
     <string name="vibrate_in_dnd_mode">Vibración en el modo No molestar</string>
     <string name="subtype_generic_phonetic">%s (Fonético)</string>
-    <string name="prefs_key_emoji_max_sdk">Sustituir versión de Emoji</string>
+    <string name="prefs_key_emoji_max_sdk">Forzar la versión de Emoji</string>
     <string name="subtype_dru">Dargwa (Urakhi)</string>
     <string name="auto_correct_shortcuts_summary">Sustituye automáticamente las abreviaturas por las palabras completas</string>
     <string name="auto_correct_shortcuts">Autocorrección de abreviaturas</string>
@@ -374,14 +381,14 @@
     <string name="summary_customize_background_image_landscape">Si no se establece, se utilizará la imagen vertical</string>
     <string name="customize_toolbar_key_code_reset_message">¿Realmente borrar todos los códigos clave personalizados?</string>
     <string name="prefs_font_scale">Tamaño de la fuente del teclado</string>
-    <string name="prefs_emoji_font_scale">Tamaño de fuente de la vista Emoji</string>
+    <string name="prefs_emoji_font_scale">Tamaño de la fuente de la vista de emojis</string>
     <string name="prefs_side_padding_scale">Escala de relleno lateral</string>
     <string name="custom_subtype">Subtipo personalizado</string>
     <string name="prefs_always_show_suggestions_except_web_text_summary">Los campos de edición web (presentes sobre todo en los navegadores) suelen causar problemas con la opción de mostrar siempre sugerencias</string>
     <string name="prefs_always_show_suggestions_except_web_text">No mostrar siempre sugerencias en campos de edición web</string>
     <string name="layout_number_row_basic" tools:keep="@string/layout_number_row_basic">Fila de números (básica)</string>
     <string name="subtype_baishakhi_bn_IN">%s (Baishakhi)</string>
-    <string name="name_invalid">Nombre inválido</string>
+    <string name="name_invalid">Nombre no válido</string>
     <string name="settings_category_space">Espacio</string>
     <string name="backspace_reverts_autocorrect">Retroceso deshace la autocorrección</string>
     <string name="show_tld_popup_keys">Mostrar dominios TLD en teclas emergentes</string>
@@ -392,9 +399,9 @@
     <string name="discussion_section_link">sección de discusión</string>
     <string name="autospace_before_gesture_typing">Espacio automático antes de la escritura gestual</string>
     <string name="show_tld_popup_keys_summary">Sustituye los símbolos emergentes de la tecla «.» por extensiones de dominio (como .com o .org) al escribir URL o correos electrónicos</string>
-    <string name="timestamp_format_title">Formato de fecha y hora</string>
-    <string name="after_numpad_and_space">Pulsar intro o espacio después de otras teclas en el teclado numérico</string>
-    <string name="delete_confirmation">¿Borrar %s realmente?</string>
+    <string name="timestamp_format_title">Formato de la tecla de marca de tiempo</string>
+    <string name="after_numpad_and_space">Pulsar Intro o espacio después de otras teclas en el teclado numérico</string>
+    <string name="delete_confirmation">¿Realmente quieres borrar %s?</string>
     <string name="settings_screen_secondary_layouts">Diseños secundarios</string>
     <string name="layout_functional_keys_tablet" tools:keep="@string/layout_functional_keys_tablet">Teclas funcionales (pantalla grande)</string>
     <string name="number_row_hints">Mostrar símbolos en la fila de números</string>
@@ -402,8 +409,8 @@
     <string name="locales_with_dict">Idiomas con diccionarios</string>
     <string name="split" tools:keep="@string/split">Teclado dividido</string>
     <string name="layout_in_use">Advertencia: el diseño está en uso actualmente</string>
-    <string name="get_colors_message">Puedes encontrar y compartir colores en %s.</string>
-    <string name="get_layouts_message">Puedes encontrar y compartir diseños en %s.</string>
+    <string name="get_colors_message">Puedes encontrar y compartir colores en la %s.</string>
+    <string name="get_layouts_message">Puedes encontrar y compartir diseños en la %s.</string>
     <string name="suggest_emojis">Sugerir emojis</string>
     <string name="suggest_emojis_summary">Usa el diccionario de emojis en las sugerencias normales</string>
     <string name="inline_emoji_search">Búsqueda integrada de emojis</string>
@@ -419,33 +426,33 @@
     <string name="save_subtype_per_app">Recordar el idioma por aplicación</string>
     <string name="subtype_with_layout_generic">%1$s (%2$s)</string>
     <string name="subtype_khipro_bn">%s (Khipro)</string>
-    <string name="layout_emoji_bottom_row_with_action" tools:keep="@string/layout_emoji_bottom_row_with_action">Sección inferior de emoticonos con tecla de acción</string>
-    <string name="layout_clip_bottom_row_with_action" tools:keep="@string/layout_clip_bottom_row_with_action">Sección inferior de portapapeles con tecla de acción</string>
+    <string name="layout_emoji_bottom_row_with_action" tools:keep="@string/layout_emoji_bottom_row_with_action">Fila inferior de emojis con tecla de acción</string>
+    <string name="layout_clip_bottom_row_with_action" tools:keep="@string/layout_clip_bottom_row_with_action">Fila inferior del portapapeles con tecla de acción</string>
     <string name="about_wiki_link">Ir a la Wiki</string>
     <string name="about_wiki_link_description">¡La Wiki puede ser mejorada por cualquier usuario de GitHub!</string>
     <string name="space_swipe_hide_keyboard_entry">Ocultar el teclado</string>
     <string name="landscape">Horizontal</string>
     <string name="toolbar_mode_suggestion_strip" tools:keep="@string/toolbar_mode_suggestion_strip">Solo sugerencias</string>
     <string name="toolbar_mode_hidden" tools:keep="@string/toolbar_mode_hidden">Oculto</string>
-    <string name="toolbar_hiding_global">Oculta también las barras del portapapeles y los emojis</string>
-    <string name="prefs_emoji_key_fit">Escala el tamaño de las teclas de emoticono al tamaño de la fuente</string>
-    <string name="prefs_emoji_skin_tone">Tono de piel de emoticonos por defecto</string>
-    <string name="prefs_emoji_skin_tone_neutral">Neutral</string>
+    <string name="toolbar_hiding_global">Ocultar también las barras del portapapeles y de emojis</string>
+    <string name="prefs_emoji_key_fit">Ajustar el tamaño de las teclas de emoji según el tamaño de la fuente</string>
+    <string name="prefs_emoji_skin_tone">Tono de piel de los emojis por defecto</string>
+    <string name="prefs_emoji_skin_tone_neutral">Neutro</string>
     <string name="subtype_dag">Dagbani</string>
     <string name="subtype_st">Sesotho</string>
-    <string name="subtype_mhr">Mari (Este)</string>
+    <string name="subtype_mhr">Mari (oriental)</string>
     <string name="popup_order_and_hint_source">Orden y origen de los símbolos</string>
     <string name="toolbar_mode">Modo de la barra de herramientas</string>
     <string name="toolbar_mode_expandable" tools:keep="@string/toolbar_mode_expandable">Teclas y sugerencias de la barra de herramientas</string>
     <string name="toolbar_mode_toolbar_keys" tools:keep="@string/toolbar_mode_toolbar_keys">Solo teclas de la barra de herramientas</string>
     <string name="number_row_in_symbols">Mostrar la fila de números en la vista de símbolos</string>
-    <string name="custom_emoji_font">Aplica una fuente de emoticonos personalizada desde un fichero</string>
-    <string name="gesture_data_description_privacy">Privacidad\n\n Los datos que envíes consisten en la palabra objetivo, el diseño y las dimensiones del teclado, el gesto realizado (tiempos y coordenadas), las sugerencias generadas por la biblioteca actual, el hash de los diccionarios utilizados, la versión de la aplicación, el modo de recopilación de datos, si la biblioteca de escritura gestual es la predeterminada de Google y un identificador asociado a cada gesto.\n Los datos enviados se descargarán y se eliminarán del buzón de ProtonMail donde se almacenan tan pronto como nos sea posible. Una vez finalizada la fase de recopilación de datos de gestos, el conjunto de datos acumulado de todos los usuarios se publicará bajo la licencia Creative Commons BY‑SA 4.0.\n\n Como parte de nuestros esfuerzos por proteger tu privacidad, no aparecerás mencionado explícitamente como autor. Tu contribución se acreditará como «Colaboradores del proyecto de datos de gestos de HeliBoard». No debería ser posible vincular los datos que generes en esta pantalla con tu identidad. Sin embargo, podría ser posible determinar qué gestos fueron realizados por la misma persona, por ejemplo, a partir de un diseño de teclado personalizado, las dimensiones del teclado, el idioma o el estilo individual de gesticulación.</string>
+    <string name="custom_emoji_font">Establecer una fuente de emojis personalizada desde un archivo</string>
+    <string name="gesture_data_description_privacy">Privacidad\n\n Los datos que envíes consisten en la palabra objetivo, el diseño y las dimensiones del teclado, el gesto realizado (tiempos y coordenadas), las sugerencias generadas por la biblioteca actual, el hash de los diccionarios utilizados, la versión de la aplicación, el modo de recopilación de datos, si la biblioteca de escritura gestual es la predeterminada de Google y un identificador asociado a cada gesto.\n Los datos enviados se descargarán y se eliminarán del buzón de ProtonMail donde se almacenan tan pronto como nos sea posible. Una vez finalizada la fase de recopilación de datos de gestos, el conjunto de datos acumulado de todos los usuarios se publicará bajo la licencia Creative Commons BY‑SA 4.0.\n\n Como parte de nuestros esfuerzos por proteger tu privacidad, no aparecerás mencionado explícitamente como autor. Tu contribución se acreditará como «Colaboradores del proyecto de datos de gestos de Translate Keyboard». No debería ser posible vincular los datos que generes en esta pantalla con tu identidad. Sin embargo, podría ser posible determinar qué gestos fueron realizados por la misma persona, por ejemplo, a partir de un diseño de teclado personalizado, las dimensiones del teclado, el idioma o el estilo individual de gesticulación.</string>
     <string name="gesture_data_active_start">Iniciar recopilación activa</string>
     <string name="gesture_data_active_description">Pulsa en &lt;i&gt;Iniciar recopilación activa&lt;/i&gt;, cambia de diccionario si lo deseas y empieza a escribir la palabra que se muestra mediante gestos.&lt;br/&gt; Si tu gesto coincide con la palabra, los datos se guardan y se muestra la siguiente palabra. De lo contrario, puedes volver a intentarlo, omitir la palabra o confirmar que has realizado el gesto correctamente.&lt;br/&gt; Solo puedes utilizar los diccionarios integrados en la aplicación o disponibles en el &lt;a href=%s&gt;repositorio de diccionarios&lt;/a&gt;; no se utilizarán otras palabras.</string>
     <string name="timestamp_description">Se puede añadir la tecla de marca de tiempo mediante un diseño personalizado con la tecla «timestamp» o con el código -10043</string>
     <string name="prefs_bottom_row_scale">Escala de la fila inferior</string>
-    <string name="layout_functional_keys_khipro" tools:keep="@string/layout_functional_keys">Teclas de función (Khipro)</string>
+    <string name="layout_functional_keys_khipro" tools:keep="@string/layout_functional_keys">Teclas funcionales (Khipro)</string>
     <string name="hidden_features_message">"► Al mantener pulsadas las teclas de la barra de herramientas ancladas se acceden a funciones adicionales: &lt;br&gt; \n    • portapapeles &amp;#65515; pegar &lt;br&gt; \n    • desplazarse a la izquierda/derecha &amp;#65515; palabra a la izquierda/derecha &lt;br&gt; \n    • desplazarse arriba/abajo &amp;#65515; página arriba/abajo &lt;br&gt; \n\t• palabra a la izquierda/derecha &amp;#65515; inicio/fin de línea &lt;br&gt; \n    • página arriba/abajo &amp;#65515; inicio/fin de página &lt;br&gt; \n    • copiar &amp;#65515; cortar &lt;br&gt; \n    • seleccionar palabra &amp;#8596; seleccionar todo &lt;br&gt; \n\t• deshacer &amp;#8596; rehacer &lt;br&gt; &lt;br&gt; \n► Al mantener pulsadas las teclas de la barra de sugerencias, estas se fijan a dicha barra. &lt;br&gt; &lt;br&gt; \n► Mantén pulsada la tecla de la coma para acceder a la vista del portapapeles, la vista de emojis, el modo de una sola mano, los ajustes o cambiar de idioma: &lt;br&gt;\n\t• La vista de emojis y el cambio de idioma desaparecerán si tienes activada la tecla correspondiente; &lt;br&gt;\n    • En algunas distribuciones no es la tecla de la coma, sino la tecla que ocupa la misma posición (por ejemplo, es la «q» en la distribución Dvorak). &lt;br&gt; &lt;br&gt;\n► Cuando el modo incógnito está activado, no se aprenderán palabras ni se añadirán emojis a los recientes. &lt;br&gt; &lt;br&gt;\n► Pulsa el icono de incógnito para acceder a la barra de herramientas. &lt;br&gt; &lt;br&gt;\n► Introducción mediante deslizamiento: desliza el dedo desde la tecla Mayús hacia otra tecla para escribir una sola letra mayúscula: &lt;br&gt;\n    • Esto también funciona con la tecla «?123» para escribir un solo símbolo del teclado de símbolos, así como con otras teclas relacionadas. &lt;br&gt; &lt;br&gt;\n► Mantén pulsada la tecla Mayús o la tecla de símbolos, pulsa una o más teclas y, a continuación, suelta la tecla Mayús o la tecla de símbolos para volver al teclado anterior. &lt;br&gt; &lt;br&gt;\n► Mantén pulsada una sugerencia en la barra de sugerencias para mostrar más sugerencias, y el botón de eliminar para borrar esa sugerencia. &lt;br&gt; &lt;br&gt;\n► Desliza el dedo hacia arriba desde una sugerencia para abrir más sugerencias y suelta el dedo sobre la sugerencia para seleccionarla. &lt;br&gt; &lt;br&gt;\n► Mantén pulsada una entrada del historial del portapapeles para fijarla (mantenerla en el portapapeles hasta que la desfijas). &lt;br&gt; &lt;br&gt;\n► Desliza el dedo hacia la izquierda en la vista del portapapeles para eliminar una entrada (excepto cuando está fijada). &lt;br&gt; &lt;br&gt;\n► Selecciona texto y pulsa la tecla Mayús para alternar entre mayúsculas, minúsculas y mayúsculas iniciales. &lt;br&gt; &lt;br&gt;\n► Puedes añadir diccionarios abriéndolos en un explorador de archivos: &lt;br&gt;\n    • Esto solo funciona con &lt;i&gt;content-uris&lt;/i&gt; y no con &lt;i&gt;file-uris&lt;/i&gt;, lo que significa que puede que no funcione con algunos exploradores de archivos. &lt;br&gt; &lt;br&gt;\n► Para usuarios que realizan copias de seguridad manuales con acceso root: &lt;br&gt;\n    • A partir de Android 7, el archivo de preferencias compartidas no se encuentra en la ubicación predeterminada, ya que la aplicación utiliza %s. Esto es necesario para que la configuración se pueda leer antes de desbloquear el dispositivo, por ejemplo, al arrancar; &lt;br&gt;\n\t• El archivo se encuentra en /data/user_de/0/package_id/shared_prefs/, aunque esto puede depender del dispositivo y de la versión de Android. &lt;br&gt; &lt;br&gt;\n&lt;i&gt;&lt;b&gt;Modo de depuración / APK de depuración&lt;/b&gt;&lt;/i&gt; &lt;br&gt; &lt;br&gt;\n► Mantén pulsada una sugerencia para mostrar el diccionario de origen. &lt;br&gt; &lt;br&gt;\n► Al utilizar el APK de depuración, puedes encontrar la configuración de depuración en las Preferencias avanzadas, aunque su utilidad es limitada, salvo para volcar los diccionarios en el registro. &lt;br&gt;\n    • Para un APK de versión final, debes pulsar varias veces sobre la versión en &lt;i&gt;Acerca de&lt;/i&gt;; a continuación, encontrarás la configuración de depuración en &lt;i&gt;Preferencias avanzadas&lt;/i&gt;. &lt;br&gt;\n\t• Al habilitar &lt;i&gt;Mostrar información de sugerencias&lt;/i&gt;, las sugerencias mostrarán unos números diminutos en la parte superior que indican una puntuación interna y el diccionario de origen. &lt;br&gt; &lt;br&gt;\n► En caso de que la aplicación se bloquee, se te preguntará si deseas los registros de error al abrir los Ajustes. &lt;br&gt; &lt;br&gt;\n► Al utilizar la escritura multilingüe, la barra espaciadora mostrará un valor de confianza que se utiliza para determinar el idioma que se está utilizando actualmente. &lt;br&gt; &lt;br&gt;\n► Las sugerencias aparecerán con unos números diminutos en la parte superior que indican una puntuación interna y el diccionario de origen (se puede desactivar)."</string>
     <string name="emoji_search_title">Buscar emoji</string>
     <string name="search_field_placeholder">Buscar</string>
@@ -476,28 +483,28 @@
     <string name="gesture_data_share_new">Compartir %s palabras no enviadas anteriormente</string>
     <string name="gesture_data_delete_dialog">Tienes datos de %1$s palabras nuevas y %2$s palabras ya compartidas.</string>
     <string name="gesture_data_delete_dialog_all">Borrar las %s palabras</string>
-    <string name="gesture_data_delete_dialog_confirm">¿Estás seguro? Esto eliminará %s palabras. ¡Asegúrate de que tu fecha compartida se haya enviado!</string>
+    <string name="gesture_data_delete_dialog_confirm">¿Estás seguro? Esto eliminará %s palabras. ¡Asegúrate de que tus datos compartidos se hayan enviado!</string>
     <string name="gesture_data_delete_dialog_submitted">Borrar %s palabras enviadas</string>
     <string name="gesture_data_many_not_shared_words">Tienes más de %s palabras pendientes de envío</string>
     <string name="gesture_data_email_body">IMPORTANTE:\n\n Hola,\n Te recordamos que estos datos se compartirán públicamente bajo la licencia CC BY‑SA 4.0 y que, para proteger tu privacidad, no figurarás como autor.\n\n Gracias por cedernos los derechos de uso de tus datos. Les daremos un buen uso.\n\n Ten en cuenta que modificar el texto de este aviso no cambia lo que haremos con tus datos. Esto no es un contrato que se pueda cambiar, sino solo un recordatorio amistoso.\n Si quieres enviarnos un mensaje junto con tus datos, escríbelo debajo de esta línea.\n ---------------------------------------------</string>
-    <string name="gesture_data_promotion_message">¡Hola!\n Como has instalado la biblioteca de escritura por gestos, quizá te interese el proyecto de HeliBoard para crear una biblioteca de escritura por gestos completamente abierta. Puedes colaborar enviando datos de gestos. Para más información, visita la pantalla de recopilación de datos de gestos.</string>
+    <string name="gesture_data_promotion_message">¡Hola!\n Como has instalado la biblioteca de escritura por gestos, quizá te interese el proyecto de Translate Keyboard para crear una biblioteca de escritura por gestos completamente abierta. Puedes colaborar enviando datos de gestos. Para más información, visita la pantalla de recopilación de datos de gestos.</string>
     <string name="gesture_data_reminder_message">¡Hola!\n Usaste la recopilación de datos de gestos anteriormente, pero hace bastante que no añades nuevos datos. ¿Te gustaría colaborar de nuevo?</string>
     <string name="gesture_data_take_me_there">Ir allí</string>
-    <string name="gesture_data_links">Información sobre la recolección activa:</string>
+    <string name="gesture_data_links">Información sobre la recopilación activa:</string>
     <string name="toolbar_swipe_down_to_hide">Ocultar el teclado al deslizar</string>
     <string name="toolbar_swipe_down_to_hide_summary">Desliza hacia abajo en la barra de herramientas para cerrar el teclado</string>
     <string name="gesture_data_please_switch_keyboard">Cambia a %s</string>
     <string name="gesture_data_share_limit">Para evitar superar los límites de tamaño, solo se exportarán las primeras %s palabras</string>
     <string name="folded">Plegado</string>
     <string name="custom_punctuation_suggestions">Configurar sugerencias de puntuación</string>
-    <string name="space_swipe_touchpad_mode_entry">Panel táctil</string>
+    <string name="space_swipe_touchpad_mode_entry">Modo de panel táctil</string>
     <string name="touchpad_sensitivity">Sensibilidad del panel táctil</string>
     <string name="touchpad_edge_scroll">Desplazamiento por el borde</string>
     <string name="touchpad_edge_scroll_description">Desplazamiento automático al llegar al borde del teclado</string>
-    <string name="spell_check_suggestions">Activar/desactivar las sugerencias del corrector ortográfico</string>
+    <string name="spell_check_suggestions">Mostrar las sugerencias del corrector ortográfico</string>
     <string name="spell_check_suggestions_summary">Muestra sugerencias al seleccionar una palabra subrayada en rojo. Requiere configurar la aplicación como corrector ortográfico predeterminado.</string>
     <string name="prefs_key_gap_scale">Separación entre las teclas</string>
-    <string name="toolbar_only_with_hw_keyboard">Mostrar solo la barra de herramientas con el teclado conectado</string>
+    <string name="toolbar_only_with_hw_keyboard">Mostrar solo la barra de herramientas con un teclado físico</string>
     <string name="toolbar_only_with_hw_keyboard_summary">Aún necesitas habilitar la visualización del teclado virtual en la configuración del sistema</string>
     <string name="floating" tools:keep="@string/floating">Teclado flotante</string>
     <string name="clipboard_history_files">Añadir imágenes y otros archivos al historial del portapapeles</string>
@@ -507,20 +514,20 @@
     <string name="abbreviation_unit_mb">%s MB</string>
     <string name="gesture_data_share_duplicate">Puedes volver a compartir los datos ya enviados, en caso de que no estés seguro de que se hayan recibido correctamente. Detectamos y eliminamos duplicados al procesar los datos.</string>
     <string name="gesture_data_active">Recopilación activa</string>
-    <string name="background_gesture_data_links">Información sobre la recopilación de antecedentes:</string>
+    <string name="background_gesture_data_links">Información sobre la recopilación en segundo plano:</string>
     <string name="gesture_data_background_gathering_switch">Recopilación de datos en segundo plano</string>
-    <string name="gesture_data_background_gathering_allowed_apps">Aplicaciones permitidas:%s</string>
+    <string name="gesture_data_background_gathering_allowed_apps">Aplicaciones permitidas: %s</string>
     <string name="gesture_data_background_gathering_manual_save">Descartar por defecto</string>
     <string name="gesture_data_background_gathering_manual_save_summary">Los datos se guardan manualmente mediante la tecla de la barra de herramientas</string>
     <string name="gesture_data_background_gathering_info">Más información</string>
-    <string name="gesture_data_background_gathering_info_message">Activar la recopilación de datos en segundo plano permite a Heliboard registrar los gestos que escribes en otras aplicaciones. Esto es muy útil para el proyecto de escritura gestual, ya que puede producir una cantidad considerable de datos, aunque con una calidad inferior a la recopilación activa. La recopilación de datos de antecedentes no es un sustituto para los datos recopilados activamente, sino que está destinada a ser una adición, ya que la calidad de los datos es más importante que la cantidad.\n\n La recopilación de antecedentes tiene un alto potencial para recopilar datos que puede considerar demasiado privados para compartir, incluso cuando se publican anónimamente. Por este motivo queremos aclarar cuándo se recopilan los datos de gestos y cómo puedes influir en ellos.\n\n Puedes encontrar un video que explica más sobre la recolección de datos en el fondo en la sección de enlaces en la parte inferior derecha de esta pantalla.</string>
+    <string name="gesture_data_background_gathering_info_message">Activar la recopilación de datos en segundo plano permite a Translate Keyboard registrar los gestos que escribes en otras aplicaciones. Esto es muy útil para el proyecto de escritura gestual, ya que puede producir una cantidad considerable de datos, aunque con una calidad inferior a la recopilación activa. La recopilación de datos en segundo plano no sustituye a los datos recopilados de forma activa, sino que pretende ser un complemento, ya que la calidad de los datos es más importante que la cantidad.\n\n La recopilación en segundo plano tiene un alto potencial para recopilar datos que puedas considerar demasiado privados para compartir, incluso cuando se publican de forma anónima. Por este motivo queremos aclarar cuándo se recopilan los datos de gestos y cómo puedes influir en ellos.\n\n Puedes encontrar un vídeo que explica mejor la recopilación de datos en segundo plano en la sección de enlaces de la parte inferior derecha de esta pantalla.</string>
     <string name="gesture_data_background_gathering_indicator">Indicador de la recopilación de datos</string>
-    <string name="gesture_data_background_gathering_indicator_message">Siempre que se puedan registrar datos gestuales, verá un icono indicador en la esquina inferior izquierda del teclado. Cuando el círculo esté lleno, significa que se ha registrado al menos un gesto y está listo para guardarse. Los datos se guardan mediante la tecla de la barra de herramientas (véase &lt;i&gt; %1$s &lt;/i&gt;) o automáticamente (cuando &lt;i&gt; %2$s &lt;/i&gt; está desactivado). El guardado automático suele producirse al cambiar de campo de texto o al cerrar el teclado, pero también puede ocurrir si el campo de texto cambia por algún otro motivo. Mientras se guardan los datos, el indicador se pondrá verde durante un breve periodo de tiempo.</string>
+    <string name="gesture_data_background_gathering_indicator_message">Siempre que se puedan registrar datos gestuales, verás un icono indicador en la esquina inferior izquierda del teclado. Cuando el círculo esté lleno, significa que se ha registrado al menos un gesto y está listo para guardarse. Los datos se guardan mediante la tecla de la barra de herramientas (véase &lt;i&gt; %1$s &lt;/i&gt;) o automáticamente (cuando &lt;i&gt; %2$s &lt;/i&gt; está desactivado). El guardado automático suele producirse al cambiar de campo de texto o al cerrar el teclado, pero también puede ocurrir si el campo de texto cambia por algún otro motivo. Mientras se guardan los datos, el indicador se pondrá verde durante un breve periodo de tiempo.</string>
     <string name="gesture_data_background_gathering_control">¿Cómo controlar lo que se guarda?</string>
     <string name="subtype_generic_4row">%s (4 filas)</string>
-    <string name="gesture_data_background_gathering_control_message">Independientemente de la configuración, la recopilación de datos en segundo plano está desactivada cuando se utiliza el modo incógnito. También se deshabilita para los campos de entrada marcados como sensibles (contraseñas, correo electrónico o siempre que el campo de entrada solicite al teclado que no aprenda las palabras). Solo se recopilarán las palabras que estén en un diccionario principal (integrado o del &lt;a href=%5$s&gt;repositorio de diccionarios&lt;/a&gt;). &lt;br&gt;&lt;br&gt; Con &lt;i&gt;%1$s&lt;/i&gt;, puede seleccionar las aplicaciones en las que desea permitir la recopilación de datos en segundo plano. La configuración predeterminada deshabilita todas las aplicaciones, con la opción de activación por aplicación. En su lugar, puede optar por activar cada aplicación y cancelar la suscripción por aplicación. Hacerlo es más conveniente, pero permitirá automáticamente la recolección de datos de las aplicaciones recién instaladas. Esto podría provocar la recopilación de datos inesperada. &lt;br&gt;&lt;br&gt; Con &lt;i&gt;%2$s&lt;/i&gt; puede excluir palabras sensibles específicas. Al gesticular una palabra excluida, el icono del indicador seguirá mostrando el icono rellenado (\"datos pendientes de guardar\"), pero los datos se descartarán cuando normalmente se guardarían. Cualquier palabra bloqueada que ya se haya guardado antes de que la palabra fuera bloqueada, será descartada en la exportación de datos. &lt;br&gt; Tenga en cuenta que la recopilación de antecedentes solo recopilará palabras que ya estén en un diccionario principal, por lo que probablemente las únicas palabras que necesitará bloquear sean palabras comunes que podrían usarse para identificarlo personalmente, como: su nombre, calle, ciudad, territorio, etc. &lt;br&gt;&lt;br&gt; Cuando se habilita &lt;i&gt;%3$s&lt;/i&gt;, Los datos se guardan solo si opta por hacerlo manualmente con la tecla de la barra de herramientas &lt;i&gt;%4$s&lt;/i&gt; (ver más abajo). Si los datos no se guardan, los datos pendientes se eliminarán al cambiar el campo de entrada o cerrar el teclado. &lt;br&gt; Las exclusiones de aplicaciones y palabras aún se aplican en este modo. &lt;br&gt;&lt;br&gt; La tecla de la barra de herramientas &lt;i&gt;%4$s&lt;/i&gt; puede usarse para controlar la recopilación de datos. El efecto de una prensa depende del estado actual: cuando la recopilación de antecedentes está desactivada, se activará. &lt;br&gt; Una pulsación larga desactivará la recopilación durante cinco minutos. &lt;br&gt; Puedes volver a activar la recopilación de datos en segundo plano más temprano con una pulsación normal de teclas. &lt;br&gt; Cuando se habilita &lt;i&gt;%3$s&lt;/i&gt;, los datos pendientes se guardarán. &lt;br&gt; De lo contrario, los datos pendientes se descartarán. &lt;br&gt;</string>
+    <string name="gesture_data_background_gathering_control_message">Independientemente de la configuración, la recopilación de datos en segundo plano está desactivada cuando se usa el modo incógnito. También se desactiva para los campos de entrada marcados como sensibles (contraseñas, correo electrónico o siempre que el campo de entrada solicite al teclado que no aprenda las palabras). Solo se recopilarán las palabras que estén en un diccionario principal (integrado o del &lt;a href=%5$s&gt;repositorio de diccionarios&lt;/a&gt;). &lt;br&gt;&lt;br&gt; Con &lt;i&gt;%1$s&lt;/i&gt; puedes seleccionar las aplicaciones en las que quieres permitir la recopilación de datos en segundo plano. La configuración predeterminada desactiva todas las aplicaciones, con activación por aplicación. En su lugar, puedes optar por activar todas las aplicaciones y desactivarlas de una en una. Es más cómodo, pero permitirá automáticamente la recopilación de datos de las aplicaciones recién instaladas, lo que podría provocar una recopilación de datos inesperada. &lt;br&gt;&lt;br&gt; Con &lt;i&gt;%2$s&lt;/i&gt; puedes excluir palabras sensibles concretas. Al escribir con gestos una palabra excluida, el indicador seguirá mostrándose relleno (\"datos pendientes de guardar\"), pero los datos se descartarán cuando normalmente se guardarían. Las palabras bloqueadas que ya estuvieran guardadas antes de bloquearlas se descartarán al exportar los datos. &lt;br&gt; Ten en cuenta que la recopilación en segundo plano solo recogerá palabras que ya estén en un diccionario principal, por lo que probablemente las únicas palabras que necesites bloquear sean palabras comunes que podrían usarse para identificarte personalmente, como tu nombre, tu calle, tu ciudad o tu provincia. &lt;br&gt;&lt;br&gt; Cuando se activa &lt;i&gt;%3$s&lt;/i&gt;, los datos solo se guardan si decides hacerlo manualmente con la tecla &lt;i&gt;%4$s&lt;/i&gt; de la barra de herramientas (ver más abajo). Si no se guardan, los datos pendientes se eliminarán al cambiar de campo de entrada o al cerrar el teclado. &lt;br&gt; Las exclusiones de aplicaciones y palabras siguen aplicándose en este modo. &lt;br&gt;&lt;br&gt; La tecla &lt;i&gt;%4$s&lt;/i&gt; de la barra de herramientas permite controlar la recopilación de datos. El efecto de cada pulsación depende del estado actual: si la recopilación en segundo plano está desactivada, se activará. &lt;br&gt; Una pulsación prolongada desactivará la recopilación durante cinco minutos. &lt;br&gt; Puedes volver a activar antes la recopilación de datos en segundo plano con una pulsación normal. &lt;br&gt; Cuando se activa &lt;i&gt;%3$s&lt;/i&gt;, los datos pendientes se guardarán. &lt;br&gt; De lo contrario, los datos pendientes se descartarán. &lt;br&gt;</string>
     <string name="gesture_data_background_gathering_review_message">En la pantalla &lt;i&gt;%1$s&lt;/i&gt; puedes revisar y filtrar los datos recopilados, eliminar aquellos que consideres demasiado confidenciales y compartirlos. Los botones de eliminar y compartir actuarán sobre los datos filtrados, o sobre la selección si utilizas la pulsación prolongada para seleccionar palabras. (Ten en cuenta que el icono de compartir «normal» fuera de la pantalla &lt;i&gt;%1$s&lt;/i&gt; solo compartirá datos de la recopilación activa.)&lt;br&gt; El orden de los datos compartidos es aleatorio, por lo que no se puede deducir nada más que las palabras individuales. &lt;br&gt; Si quieres ver los datos completos almacenados para un gesto, puedes compartirlos en un archivo y cargar el archivo en &lt;a href=%2$s&gt;Swipe-O-Scope&lt;a&gt;.</string>
-    <string name="gesture_data_background_apps_button">Administrar aplicaciones permitidas</string>
+    <string name="gesture_data_background_apps_button">Gestionar aplicaciones permitidas</string>
     <string name="gesture_data_background_apps">Selecciona las aplicaciones que deseas incluir en la recopilación de datos en segundo plano</string>
     <string name="gesture_data_background_apps_include_default">Incluir aplicaciones de forma predeterminada</string>
     <string name="gesture_data_background_excluded_words_button">Gestionar palabras excluidas</string>
@@ -528,22 +535,111 @@
     <string name="gesture_data_background_position">Posición: %s</string>
     <string name="gesture_data_background_exclude_words">Excluir la palabra de la recopilación en segundo plano</string>
     <string name="gesture_data_long_press_select_hint">Mantén pulsado para seleccionar</string>
-    <string name="background_gathering" tools:keep="@string/background_gathering">Recopilación de datos de fondo</string>
-    <string name="gesture_data_show_active">Datos recopilados activamente</string>
+    <string name="background_gathering" tools:keep="@string/background_gathering">Recopilación de datos en segundo plano</string>
+    <string name="gesture_data_show_active">Mostrar datos recopilados activamente</string>
     <string name="gesture_data_show_background">Mostrar datos en segundo plano</string>
     <string name="gesture_data_include_shared">Incluir los datos que ya fueron enviados</string>
     <string name="gesture_data_shared">enviado</string>
     <string name="gesture_data_saving">Guardando… %s%%</string>
-    <string name="gesture_data_first_enable_dialog">¡Bienvenido a la recopilación de datos en segundo plano! &lt;br&gt; ¿Desea agregar la tecla &lt;i&gt;%1$s&lt;/i&gt; a la barra de herramientas?. Puedes usarlo para controlar la recopilación de datos, lee más sobre ello usando el botón &lt;i&gt;%2$s&lt;/i&gt;. &lt;br&gt;&lt;br&gt; Por defecto, la recopilación en segundo plano está desactivada para todas las aplicaciones. Esto significa que no se recopilará nada hasta que elijas qué aplicaciones permites. Puedes cambiarlo %3$s.</string>
-    <string name="gesture_data_add_key">Agregar tecla a la barra de herramientas</string>
+    <string name="gesture_data_first_enable_dialog">¡Te damos la bienvenida a la recopilación de datos en segundo plano! &lt;br&gt; ¿Quieres añadir la tecla &lt;i&gt;%1$s&lt;/i&gt; a la barra de herramientas? Puedes usarla para controlar la recopilación de datos; lee más sobre ello con el botón &lt;i&gt;%2$s&lt;/i&gt;. &lt;br&gt;&lt;br&gt; De forma predeterminada, la recopilación en segundo plano está desactivada para todas las aplicaciones. Esto significa que no se recopilará nada hasta que elijas qué aplicaciones permites. Puedes cambiarlo %3$s.</string>
+    <string name="gesture_data_add_key">Añadir tecla a la barra de herramientas</string>
     <string name="gesture_data_no_known_dict">La recopilación en segundo plano solo recoge palabras procedentes de diccionarios integrados o disponibles en el &lt;a href=%s&gt;repositorio de diccionarios&lt;/a&gt;. Actualmente no tienes este diccionario habilitado.</string>
     <string name="gesture_data_swipe_o_scope">Herramienta para visualizar datos de gestos: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
     <string name="about_community_links">Enlaces de la comunidad</string>
-    <string name="about_community_links_description">Temas, editor de diseño, debates,…</string>
+    <string name="about_community_links_description">Temas, editor de diseño, debates, …</string>
     <string name="auto_correct_capitalized_suggestions">Corrección automática de sugerencias en mayúsculas</string>
-    <string name="auto_correct_capitalized_suggestions_description">Después de presionar shift para poner en mayúscula las sugerencias, se activará la autocorrección</string>
-    <string name="prefs_hint_font_scale">ajustar el tamaño del texto de las atajos visuales</string>
+    <string name="auto_correct_capitalized_suggestions_description">Después de pulsar Mayús para escribir las sugerencias en mayúscula, se activará la autocorrección</string>
+    <string name="prefs_hint_font_scale">Tamaño de la fuente de los símbolos de las teclas</string>
     <string name="subtype_tok">Toki Pona</string>
     <string name="layout_dpad" tools:keep="@string/layout_dpad">Cruceta</string>
     <string name="space_swipe_toggle_dpad_entry">Alternar cruceta</string>
+    <!-- Añadidos del fork Translate Keyboard -->
+    <string name="translate" tools:keep="@string/translate">Traducir</string>
+    <string name="theme" tools:keep="@string/theme">Tema del teclado</string>
+    <string name="background_image" tools:keep="@string/background_image">Color sólido / imagen</string>
+    <string name="background_image_enabled">Fondo: imagen personalizada</string>
+    <string name="background_image_solid_colors">Fondo: colores sólidos</string>
+    <string name="background_image_not_configured">No hay imagen configurada. Añádela en Apariencia → Imagen de fondo.</string>
+
+    <string name="theme_mode">Tema claro/oscuro</string>
+    <string name="theme_mode_summary">Elige si la app y el teclado usan colores claros u oscuros. «Seguir el sistema» también respeta el ajuste de día/noche automático.</string>
+    <string name="theme_mode_system">Seguir el sistema</string>
+    <string name="theme_mode_light">Tema claro</string>
+    <string name="theme_mode_dark">Tema oscuro</string>
+    <string name="theme_mode_toggle_description">Cambiar entre tema claro y oscuro</string>
+
+    <string name="settings_screen_translation">Traducción</string>
+    <string name="settings_description_translation">Traducción sin conexión, idiomas y motor</string>
+    <string name="translation_source_language_title">Traducir desde</string>
+    <string name="translation_target_language_title">Traducir a</string>
+    <string name="translation_engine_title">Motor de traducción</string>
+    <string name="translation_engine_mlkit">Traducción en el dispositivo con ML Kit</string>
+    <string name="translation_engine_system">Servicio de traducción del sistema Android</string>
+    <string name="translation_engine_unavailable">No disponible en este dispositivo</string>
+    <string name="translation_prefer_system_engine">Preferir el servicio de traducción del sistema</string>
+    <string name="translation_prefer_system_engine_summary">En Android 12 o posterior, intenta primero el servicio de traducción del sistema y usa ML Kit si no está disponible</string>
+    <string name="translation_how_it_works_title">Cómo funciona</string>
+    <string name="translation_how_it_works_summary">La traducción se hace por completo en el dispositivo. Los modelos de idioma se descargan una sola vez a través de los servicios de Google Play (unos 30 MB por pareja de idiomas); después no hace falta conexión y tu texto nunca sale del teléfono.\n\nPor eso la app sí pide el permiso de internet: solo se usa para descargar los modelos.</string>
+    <string name="translation_toolbar_hint_title">Cómo usar la tecla Traducir</string>
+    <string name="translation_toolbar_hint_summary">Añade la tecla Traducir a la barra de herramientas en «Barra de herramientas» y púlsala para traducir el texto seleccionado o la frase anterior al cursor. Una pulsación prolongada alterna la dirección (Español ↔ Inglés, Portugués ↔ Español).</string>
+    <string name="translation_target_language">Traduciendo a %1$s</string>
+    <string name="translation_pair_active">Traduciendo: %1$s → %2$s</string>
+    <string name="translation_done">Traducido a %1$s</string>
+    <string name="translation_failed">No se pudo traducir. Es posible que el modelo del idioma aún tenga que descargarse.</string>
+    <string name="translation_unchanged">Sin cambios: el texto ya está en el idioma de destino</string>
+    <string name="translation_unchanged_pair">Sin cambios (%1$s → %2$s). Mantén pulsado Traducir para cambiar la dirección.</string>
+    <string name="translation_models_ready">Modelos sin conexión listos: %1$s</string>
+    <string name="translation_models_missing">Descarga los idiomas para poder traducir (%1$s)</string>
+    <string name="translation_download_button">Descargar</string>
+    <string name="translation_download_dialog_title">Descargando idiomas</string>
+    <string name="translation_download_preparing">Preparando descarga…</string>
+    <string name="translation_download_step">Descargando %1$s (%2$d de %3$d)…</string>
+    <string name="translation_download_failed_lang">No se pudo descargar %1$s. Revisa tu conexión a internet.</string>
+    <string name="translation_download_retry">Reintentar</string>
+    <string name="translation_models_downloading">Descargando modelos de traducción sin conexión…</string>
+    <string name="translation_models_downloaded">Modelos listos para Español, Inglés y Portugués</string>
+    <string name="translation_models_download_failed">No se pudieron descargar todos los modelos. Revisa tu conexión a internet.</string>
+    <string name="translation_nothing_to_translate">Escribe una frase o selecciona texto para traducir</string>
+
+    <string name="main_tab_configuration">Configuración</string>
+    <string name="main_tab_information">Información</string>
+    <string name="main_section_core">Traducción e idiomas</string>
+    <string name="main_section_customization">Teclado y apariencia</string>
+    <string name="main_section_typing">Escritura y herramientas</string>
+    <string name="info_section_status">Estado actual</string>
+    <string name="info_section_translation_guide">Guía de traducción</string>
+    <string name="info_section_links">Enlaces y diagnóstico</string>
+    <string name="about_community_label">Comunidad</string>
+    <string name="about_feedback_label">Comentarios</string>
+    <string name="about_license_label">Licencia</string>
+    <string name="languages_search_placeholder">Buscar idiomas…</string>
+    <string name="languages_show_all">Mostrar todos (%1$d)</string>
+    <string name="languages_show_enabled_only">Mostrar solo activos</string>
+    <string name="dictionaries_search_placeholder">Buscar diccionarios…</string>
+    <string name="settings_description_language">Idiomas activos, teclados y distribuciones</string>
+    <string name="settings_description_preferences">Vibración, sonido, altura e interacción</string>
+    <string name="settings_description_appearance">Temas, colores, fuente y diseño visual</string>
+    <string name="settings_description_toolbar">Personalizar los accesos directos de la barra superior</string>
+    <string name="settings_description_correction">Autocorrección y sugerencias de texto</string>
+    <string name="settings_description_layouts">Símbolos, números y caracteres secundarios</string>
+    <string name="settings_description_dictionary">Diccionario personal y palabras guardadas</string>
+    <string name="settings_description_advanced">Copia de seguridad, restauración y opciones avanzadas</string>
+    <string name="settings_description_about">Información de la app y licencias de código abierto</string>
+    <string name="settings_description_gesture">Escribe deslizando el dedo sobre las teclas</string>
+    <string name="settings_search_sheet_title">Buscar en Ajustes</string>
+    <string name="settings_search_sheet_placeholder">Escribe para buscar (p. ej. vibración, idioma, copia)…</string>
+
+    <string name="live_keyboard_test_title">Prueba del teclado en vivo</string>
+    <string name="live_keyboard_test_placeholder">Toca aquí para abrir el teclado y probarlo…</string>
+    <string name="main_color_theme_title">Tema de color principal</string>
+    <string name="keyboard_size_adjust_title">Ajustar el tamaño del teclado directamente</string>
+    <string name="keyboard_height_title">Altura del teclado</string>
+    <string name="keyboard_side_padding_title">Relleno lateral</string>
+    <string name="keyboard_switch_active_hint">Hay otro teclado activo en el sistema. Toca aquí para seleccionar este teclado y ver los cambios en vivo.</string>
+
+    <string name="autocorrect_aggressiveness_title">Nivel de agresividad de la autocorrección</string>
+
+    <string name="test_vibration">Probar la vibración ahora</string>
+    <string name="test_key_sound">Probar el sonido de tecla ahora</string>
+
 </resources>

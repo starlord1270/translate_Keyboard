@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,508 +30,632 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.translation.TranslateLanguages
+import helium314.keyboard.latin.translation.TranslationManager
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Theme
+import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.previewDark
+import helium314.keyboard.settings.InlineSettingsList
+import helium314.keyboard.settings.SearchScreen
+import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.initPreview
+import helium314.keyboard.settings.preferences.InfoRow
 import helium314.keyboard.settings.preferences.Preference
+import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.PreferenceGroupCard
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 
-private data class SettingsPageItem(
+private enum class ConfigSection {
+    TRANSLATION,
+    LANGUAGES,
+    APPEARANCE,
+    PREFERENCES,
+    TOOLBAR,
+    CORRECTION,
+    GESTURE,
+    DICTIONARIES,
+    ADVANCED,
+}
+
+private data class ExpandableConfigEntry(
+    val section: ConfigSection,
     val title: String,
     val description: String,
-    val iconRes: Int,
-    val content: @Composable () -> Unit
+    @param:DrawableRes val iconRes: Int,
 )
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MainSettingsScreen(
-    onClickAbout: () -> Unit,
-    onClickTextCorrection: () -> Unit,
-    onClickPreferences: () -> Unit,
-    onClickToolbar: () -> Unit,
-    onClickGestureTyping: () -> Unit,
-    onClickDataGathering: () -> Unit,
-    onClickAdvanced: () -> Unit,
-    onClickAppearance: () -> Unit,
-    onClickLanguage: () -> Unit,
-    onClickLayouts: () -> Unit,
-    onClickDictionaries: () -> Unit,
-    onClickTranslation: () -> Unit = {},
     onClickBack: () -> Unit,
 ) {
-    val pages = mutableListOf(
-        SettingsPageItem(
-            title = "Traducción",
-            description = "Traducción off-line, idiomas y motor local",
-            iconRes = R.drawable.ic_translate,
-            content = { TranslationScreen(onClickBack = {}) }
-        ),
-        SettingsPageItem(
-            title = stringResource(R.string.language_and_layouts_title),
-            description = "Idiomas activos, teclados y distribuciones",
-            iconRes = R.drawable.ic_settings_languages,
-            content = { LanguageScreen(onClickBack = {}) }
-        ),
-        SettingsPageItem(
-            title = stringResource(R.string.settings_screen_preferences),
-            description = "Vibración, sonido, altura e interacción",
-            iconRes = R.drawable.ic_settings_preferences,
-            content = { PreferencesScreen(onClickBack = {}) }
-        ),
-        SettingsPageItem(
-            title = stringResource(R.string.settings_screen_appearance),
-            description = "Temas, colores, fuente Outfit y diseño visual",
-            iconRes = R.drawable.ic_settings_appearance,
-            content = { AppearanceScreen(onClickBack = {}) }
-        ),
-        SettingsPageItem(
-            title = stringResource(R.string.settings_screen_toolbar),
-            iconRes = R.drawable.ic_settings_toolbar,
-            description = "Personalizar accesos directos de la barra superior",
-            content = { ToolbarScreen(onClickBack = {}) }
-        ),
-        SettingsPageItem(
-            title = stringResource(R.string.settings_screen_correction),
-            description = "Autocorrección y sugerencias de texto",
-            iconRes = R.drawable.ic_settings_correction,
-            content = { TextCorrectionScreen(onClickBack = {}) }
-        ),
-        SettingsPageItem(
-            title = stringResource(R.string.settings_screen_secondary_layouts),
-            description = "Símbolos, números y caracteres secundarios",
-            iconRes = R.drawable.ic_settings_layout,
-            content = { SecondaryLayoutScreen(onClickBack = {}) }
-        ),
-        SettingsPageItem(
-            title = stringResource(R.string.dictionary_settings_category),
-            description = "Diccionario personal y palabras guardadas",
-            iconRes = R.drawable.ic_dictionary,
-            content = { DictionaryScreen(onClickBack = {}) }
-        ),
-        SettingsPageItem(
-            title = stringResource(R.string.settings_screen_advanced),
-            description = "Copia de seguridad, restauración y opciones avanzadas",
-            iconRes = R.drawable.ic_settings_advanced,
-            content = { AdvancedSettingsScreen(onClickBack = {}) }
-        ),
-        SettingsPageItem(
-            title = stringResource(R.string.settings_screen_about),
-            description = "Información de la app y licencias de código abierto",
-            iconRes = R.drawable.ic_settings_about,
-            content = { AboutScreen(onClickBack = {}) }
-        )
+    val pagerState = rememberPagerState(pageCount = { 2 })
+    val coroutineScope = rememberCoroutineScope()
+    val activeSearchKeys = rememberActiveSearchKeys()
+
+    SearchScreen(
+        onClickBack = onClickBack,
+        title = {
+            Text(
+                text = stringResource(R.string.english_ime_name),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        showBackButton = false,
+        filteredItems = { SettingsActivity.settingsContainer.filter(it, allowedKeys = activeSearchKeys) },
+        itemContent = { it.Preference() },
+        content = {
+            Scaffold(
+                contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
+                containerColor = MaterialTheme.colorScheme.background
+            ) { innerPadding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(innerPadding)
+                ) {
+                    ModeSelectorCard(
+                        selectedTab = pagerState.currentPage,
+                        onSelectTab = { target ->
+                            coroutineScope.launch {
+                                pagerState.animateScrollToPage(target)
+                            }
+                        }
+                    )
+
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) { page ->
+                        if (page == 0) {
+                            ConfigurationTab()
+                        } else {
+                            InformationTab()
+                        }
+                    }
+                }
+            }
+        }
+    )
+}
+
+@Composable
+private fun rememberActiveSearchKeys(): Set<String> {
+    val translationItems = rememberTranslationSettingItems()
+    val appearanceItems = rememberAppearanceSettingItems()
+    val preferencesItems = rememberPreferencesSettingItems()
+    val toolbarItems = rememberToolbarSettingItems()
+    val correctionItems = rememberTextCorrectionSettingItems()
+    val gestureItems = if (JniUtils.sHaveGestureLib) rememberGestureTypingSettingItems() else emptyList()
+    val advancedItems = rememberAdvancedSettingItems()
+    return remember(
+        translationItems,
+        appearanceItems,
+        preferencesItems,
+        toolbarItems,
+        correctionItems,
+        gestureItems,
+        advancedItems,
+    ) {
+        buildSet {
+            listOf(
+                translationItems,
+                appearanceItems,
+                preferencesItems,
+                toolbarItems,
+                correctionItems,
+                gestureItems,
+                advancedItems,
+            ).forEach { items ->
+                items.filterIsInstance<String>().forEach { add(it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModeSelectorCard(
+    selectedTab: Int,
+    onSelectTab: (Int) -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            ModeSelectorButton(
+                title = stringResource(R.string.main_tab_configuration),
+                iconRes = R.drawable.ic_settings_preferences,
+                selected = selectedTab == 0,
+                onClick = { onSelectTab(0) },
+                modifier = Modifier.weight(1f)
+            )
+            ModeSelectorButton(
+                title = stringResource(R.string.main_tab_information),
+                iconRes = R.drawable.ic_settings_about,
+                selected = selectedTab == 1,
+                onClick = { onSelectTab(1) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ModeSelectorButton(
+    title: String,
+    @DrawableRes iconRes: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        animationSpec = tween(180),
+        label = "tabContainer"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(180),
+        label = "tabContent"
     )
 
-    if (JniUtils.sHaveGestureLib) {
-        pages.add(
-            5,
-            SettingsPageItem(
-                title = stringResource(R.string.settings_screen_gesture),
-                description = "Escritura deslizando el dedo sobre las teclas",
-                iconRes = R.drawable.ic_settings_gesture,
-                content = { GestureTypingScreen(onClickBack = {}) }
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = containerColor,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = contentColor
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun ConfigurationTab() {
+    var expandedSection by rememberSaveable { mutableStateOf<ConfigSection?>(null) }
+    val listState = rememberLazyListState()
+    val languagesState = rememberInlineLanguagesState()
+    val dictionariesState = rememberInlineDictionariesState()
+
+    BackHandler(enabled = expandedSection != null) {
+        expandedSection = null
+    }
+
+    val coreEntries = listOf(
+        ExpandableConfigEntry(
+            section = ConfigSection.TRANSLATION,
+            title = stringResource(R.string.settings_screen_translation),
+            description = stringResource(R.string.settings_description_translation),
+            iconRes = R.drawable.ic_translate,
+        ),
+        ExpandableConfigEntry(
+            section = ConfigSection.LANGUAGES,
+            title = stringResource(R.string.language_and_layouts_title),
+            description = stringResource(R.string.settings_description_language),
+            iconRes = R.drawable.ic_settings_languages,
+        ),
+    )
+
+    val customizationEntries = listOf(
+        ExpandableConfigEntry(
+            section = ConfigSection.APPEARANCE,
+            title = stringResource(R.string.settings_screen_appearance),
+            description = stringResource(R.string.settings_description_appearance),
+            iconRes = R.drawable.ic_settings_appearance,
+        ),
+        ExpandableConfigEntry(
+            section = ConfigSection.PREFERENCES,
+            title = stringResource(R.string.settings_screen_preferences),
+            description = stringResource(R.string.settings_description_preferences),
+            iconRes = R.drawable.ic_settings_preferences,
+        ),
+        ExpandableConfigEntry(
+            section = ConfigSection.TOOLBAR,
+            title = stringResource(R.string.settings_screen_toolbar),
+            description = stringResource(R.string.settings_description_toolbar),
+            iconRes = R.drawable.ic_settings_toolbar,
+        ),
+    )
+
+    val typingEntries = buildList {
+        add(
+            ExpandableConfigEntry(
+                section = ConfigSection.CORRECTION,
+                title = stringResource(R.string.settings_screen_correction),
+                description = stringResource(R.string.settings_description_correction),
+                iconRes = R.drawable.ic_settings_correction,
+            )
+        )
+        if (JniUtils.sHaveGestureLib) {
+            add(
+                ExpandableConfigEntry(
+                    section = ConfigSection.GESTURE,
+                    title = stringResource(R.string.settings_screen_gesture),
+                    description = stringResource(R.string.settings_description_gesture),
+                    iconRes = R.drawable.ic_settings_gesture,
+                )
+            )
+        }
+        add(
+            ExpandableConfigEntry(
+                section = ConfigSection.DICTIONARIES,
+                title = stringResource(R.string.dictionary_settings_category),
+                description = stringResource(R.string.settings_description_dictionary),
+                iconRes = R.drawable.ic_dictionary,
+            )
+        )
+        add(
+            ExpandableConfigEntry(
+                section = ConfigSection.ADVANCED,
+                title = stringResource(R.string.settings_screen_advanced),
+                description = stringResource(R.string.settings_description_advanced),
+                iconRes = R.drawable.ic_settings_advanced,
             )
         )
     }
 
-    val mainPagerState = rememberPagerState(pageCount = { pages.size })
-    val coroutineScope = rememberCoroutineScope()
+    val sectionIndexMap = remember(coreEntries, customizationEntries, typingEntries) {
+        buildMap {
+            var idx = 0
+            listOf(coreEntries, customizationEntries, typingEntries).forEach { group ->
+                idx++ // category title item
+                group.forEach { entry ->
+                    put(entry.section, idx++)
+                }
+            }
+        }
+    }
 
-    // Page boundaries for 3 rigid pages:
-    // Page 0: Items [0, 1, 2, 3] (4 icons)
-    // Page 1: Items [4, 5, 6] (3 icons)
-    // Page 2: Items [7..end] (3 icons)
-    val pageSublists = remember(pages) {
-        listOf(
-            pages.subList(0, 4.coerceAtMost(pages.size)),
-            pages.subList(4.coerceAtMost(pages.size), 7.coerceAtMost(pages.size)),
-            pages.subList(7.coerceAtMost(pages.size), pages.size)
+    LaunchedEffect(expandedSection) {
+        val section = expandedSection ?: return@LaunchedEffect
+        val targetIndex = sectionIndexMap[section] ?: return@LaunchedEffect
+        delay(90)
+        val layoutInfo = listState.layoutInfo
+        val visibleItem = layoutInfo.visibleItemsInfo.firstOrNull { it.key == "sec_${section.name}" }
+        val viewportHeight = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
+        if (visibleItem == null || visibleItem.offset > viewportHeight * 0.35f) {
+            listState.animateScrollToItem(targetIndex)
+        }
+    }
+
+    fun toggleSection(section: ConfigSection) {
+        expandedSection = if (expandedSection == section) null else section
+    }
+
+    val coreTitle = stringResource(R.string.main_section_core)
+    val customizationTitle = stringResource(R.string.main_section_customization)
+    val typingTitle = stringResource(R.string.main_section_typing)
+    val ctx = LocalContext.current
+    val translationManager = remember(ctx) { TranslationManager.getInstance(ctx) }
+    val downloadedTranslationLangs by translationManager.downloadedLanguagesFlow.collectAsState()
+    LaunchedEffect(translationManager) {
+        if (downloadedTranslationLangs == null) translationManager.refreshDownloadedLanguages()
+    }
+    val hasMissingTranslationModels = downloadedTranslationLangs?.let { ready ->
+        TranslateLanguages.supported.any { it !in ready }
+    } ?: false
+
+    InlineDictionariesDialogs(dictionariesState)
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 16.dp)
+    ) {
+        expandableCategoryItems(
+            categoryKey = "core",
+            title = coreTitle,
+            entries = coreEntries,
+            expandedSection = expandedSection,
+            onToggleSection = ::toggleSection,
+            languagesState = languagesState,
+            dictionariesState = dictionariesState,
+            hasMissingTranslationModels = hasMissingTranslationModels,
+        )
+        expandableCategoryItems(
+            categoryKey = "customization",
+            title = customizationTitle,
+            entries = customizationEntries,
+            expandedSection = expandedSection,
+            onToggleSection = ::toggleSection,
+            languagesState = languagesState,
+            dictionariesState = dictionariesState,
+            hasMissingTranslationModels = false,
+        )
+        expandableCategoryItems(
+            categoryKey = "typing",
+            title = typingTitle,
+            entries = typingEntries,
+            expandedSection = expandedSection,
+            onToggleSection = ::toggleSection,
+            languagesState = languagesState,
+            dictionariesState = dictionariesState,
+            hasMissingTranslationModels = false,
         )
     }
+}
 
-    val dockPagerState = rememberPagerState(pageCount = { 3 })
+private fun groupSectionShape(isFirst: Boolean, isLast: Boolean): Shape = when {
+    isFirst && isLast -> RoundedCornerShape(20.dp)
+    isFirst -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+    isLast -> RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
+    else -> RectangleShape
+}
 
-    var showSearchSheet by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp.dp
-    // 1. Reduced max width of floating island to max 250.dp (62% width)
-    val pillContainerWidthDp = (screenWidthDp * 0.62f).coerceAtMost(250.dp)
-    // 3. Reduced fixed item width to 50.dp so icons hug the center tightly
-    val itemWidthDp = 50.dp
-    val sidePaddingDp = (pillContainerWidthDp - itemWidthDp) / 2
-
-    // Helper to calculate active page from global index
-    fun getPageFromGlobalIndex(index: Int): Int {
-        return when {
-            index < 4 -> 0
-            index < 7 -> 1
-            else -> 2
-        }
+private fun LazyListScope.expandableCategoryItems(
+    categoryKey: String,
+    title: String,
+    entries: List<ExpandableConfigEntry>,
+    expandedSection: ConfigSection?,
+    onToggleSection: (ConfigSection) -> Unit,
+    languagesState: InlineLanguagesState,
+    dictionariesState: InlineDictionariesState,
+    hasMissingTranslationModels: Boolean,
+) {
+    item(key = "cat_$categoryKey") {
+        PreferenceCategory(title)
     }
 
-    // Keep dock pager synced with active main page
-    LaunchedEffect(mainPagerState.currentPage) {
-        val targetDockPage = getPageFromGlobalIndex(mainPagerState.currentPage)
-        if (dockPagerState.currentPage != targetDockPage) {
-            dockPagerState.animateScrollToPage(targetDockPage)
+    entries.forEachIndexed { index, entry ->
+        val isFirst = index == 0
+        val isLast = index == entries.lastIndex
+        val isExpanded = expandedSection == entry.section
+        val isLazyBodySection = entry.section == ConfigSection.LANGUAGES || entry.section == ConfigSection.DICTIONARIES
+
+        item(key = "sec_${entry.section.name}") {
+            val chevronRotation by animateFloatAsState(
+                targetValue = if (isExpanded) 90f else -90f,
+                animationSpec = tween(180),
+                label = "chevron_${entry.section.name}"
+            )
+            val headerTint by animateColorAsState(
+                targetValue = if (isExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                animationSpec = tween(180),
+                label = "chevronTint_${entry.section.name}"
+            )
+            val headerBackground by animateColorAsState(
+                targetValue = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+                animationSpec = tween(180),
+                label = "headerBg_${entry.section.name}"
+            )
+            val sectionShape = groupSectionShape(
+                isFirst = isFirst,
+                isLast = isLast && !(isExpanded && isLazyBodySection)
+            )
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                shape = sectionShape,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Box(modifier = Modifier.background(headerBackground)) {
+                        Preference(
+                            name = entry.title,
+                            description = entry.description,
+                            icon = entry.iconRes,
+                            onClick = { onToggleSection(entry.section) },
+                        ) {
+                            if (entry.section == ConfigSection.TRANSLATION && hasMissingTranslationModels) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(9.dp)
+                                        .clip(CircleShape)
+                                        .background(TRANSLATION_PENDING_DOT_COLOR)
+                                )
+                            }
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_left),
+                                contentDescription = null,
+                                tint = headerTint,
+                                modifier = Modifier.rotate(chevronRotation)
+                            )
+                        }
+                    }
+
+                    if (!isLazyBodySection) {
+                        AnimatedVisibility(
+                            visible = isExpanded,
+                            enter = expandVertically(tween(200)) + fadeIn(tween(180)),
+                            exit = shrinkVertically(tween(180)) + fadeOut(tween(140)),
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                    .padding(bottom = 8.dp)
+                            ) {
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                )
+                                ExpandableSectionBody(entry.section)
+                            }
+                        }
+                    }
+
+                    if (!isLast && !(isExpanded && isLazyBodySection)) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                        )
+                    }
+                }
+            }
+        }
+
+        if (isExpanded && entry.section == ConfigSection.LANGUAGES) {
+            inlineLanguagesItems(state = languagesState, isLastInGroup = isLast)
+        } else if (isExpanded && entry.section == ConfigSection.DICTIONARIES) {
+            inlineDictionariesItems(state = dictionariesState, isLastInGroup = isLast)
         }
     }
+}
 
-    Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
-        containerColor = Color.Black
-    ) { innerPadding ->
+@Composable
+private fun ExpandableSectionBody(section: ConfigSection) {
+    when (section) {
+        ConfigSection.TRANSLATION -> InlineSettingsList(rememberTranslationSettingItems())
+        ConfigSection.APPEARANCE -> InlineSettingsList(rememberAppearanceSettingItems())
+        ConfigSection.PREFERENCES -> InlineSettingsList(rememberPreferencesSettingItems())
+        ConfigSection.TOOLBAR -> InlineSettingsList(rememberToolbarSettingItems())
+        ConfigSection.CORRECTION -> InlineSettingsList(rememberTextCorrectionSettingItems())
+        ConfigSection.GESTURE -> InlineSettingsList(rememberGestureTypingSettingItems())
+        ConfigSection.ADVANCED -> InlineSettingsList(rememberAdvancedSettingItems())
+        ConfigSection.LANGUAGES, ConfigSection.DICTIONARIES -> Unit
+    }
+}
+
+@Composable
+private fun InformationTab() {
+    val ctx = LocalContext.current
+    val prefVersion = (ctx.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()?.value
+    val translationManager = remember(ctx) { TranslationManager.getInstance(ctx) }
+    val (sourceName, targetName, activeEngineRes) = remember(prefVersion, translationManager) {
+        Triple(
+            translationManager.getLanguageDisplayName(translationManager.sourceLanguage),
+            translationManager.getLanguageDisplayName(translationManager.targetLanguage),
+            translationManager.activeEngine.nameRes
+        )
+    }
+    val activeEngineName = stringResource(activeEngineRes)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        PreferenceGroupCard(modifier = Modifier.padding(top = 6.dp)) {
+            Box(modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp)) {
+                AboutHeaderCardContent()
+            }
+        }
+
+        PreferenceCategory(stringResource(R.string.info_section_links))
+        PreferenceGroupCard {
+            Box(modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp)) {
+                AboutActionsGrid()
+            }
+        }
+
+        PreferenceCategory(stringResource(R.string.info_section_translation_guide))
+        PreferenceGroupCard {
+            InfoRow(
+                title = stringResource(R.string.translation_how_it_works_title),
+                description = stringResource(R.string.translation_how_it_works_summary),
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+            )
+            InfoRow(
+                title = stringResource(R.string.translation_toolbar_hint_title),
+                description = stringResource(R.string.translation_toolbar_hint_summary),
+            )
+        }
+
+        PreferenceCategory(stringResource(R.string.info_section_status))
+        PreferenceGroupCard {
+            InfoRow(
+                title = stringResource(R.string.translation_engine_title),
+                description = "$activeEngineName ($sourceName → $targetName)",
+                icon = R.drawable.ic_translate
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+            )
+            InfoRow(
+                title = stringResource(R.string.version),
+                description = stringResource(R.string.version_text, BuildConfig.VERSION_NAME),
+                icon = R.drawable.ic_settings_about_version
+            )
+        }
+
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
-                .padding(innerPadding)
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-                // Main screen view displaying full window content directly (OLED Pure Black)
-                HorizontalPager(
-                    state = mainPagerState,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .background(Color.Black)
-                ) { page ->
-                    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-                        pages[page].content()
-                    }
-                }
-
-                // Compact Center Floating Island Pill Dock (250.dp max width)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Surface(
-                        modifier = Modifier
-                            .width(pillContainerWidthDp)
-                            .clip(RoundedCornerShape(26.dp))
-                            .border(
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.45f)),
-                                shape = RoundedCornerShape(26.dp)
-                            )
-                            .draggable(
-                                state = rememberDraggableState { delta ->
-                                    if (delta < -15) showSearchSheet = true
-                                },
-                                orientation = Orientation.Vertical
-                            ),
-                        color = Color.Black.copy(alpha = 0.90f),
-                        shadowElevation = 0.dp
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(top = 6.dp, bottom = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            // Minimalist drag-up handle indicator
-                            Box(
-                                modifier = Modifier
-                                    .padding(bottom = 2.dp)
-                                    .width(28.dp)
-                                    .height(2.5.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(Color.White.copy(alpha = 0.40f))
-                            )
-
-                            // Outer Rigid HorizontalPager with 3 Pages
-                            HorizontalPager(
-                                state = dockPagerState,
-                                modifier = Modifier.fillMaxWidth()
-                            ) { dockPage ->
-                                val pageItems = pageSublists[dockPage]
-                                val pageOffsetStart = when (dockPage) {
-                                    0 -> 0
-                                    1 -> 4
-                                    else -> 7
-                                }
-
-                                val listState = rememberLazyListState()
-                                val snapFlingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
-
-                                // Detect centered item within this page's dial strip
-                                val centeredRelativeIndex by remember {
-                                    derivedStateOf {
-                                        val layoutInfo = listState.layoutInfo
-                                        val visibleItems = layoutInfo.visibleItemsInfo
-                                        if (visibleItems.isEmpty()) 0
-                                        else {
-                                            val centerOffset = layoutInfo.viewportStartOffset + (layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset) / 2
-                                            visibleItems.minByOrNull { abs((it.offset + it.size / 2) - centerOffset) }?.index ?: 0
-                                        }
-                                    }
-                                }
-
-                                // Auto-select setting window when dial settles on center axis inside active page
-                                LaunchedEffect(centeredRelativeIndex, dockPagerState.currentPage) {
-                                    if (dockPagerState.currentPage == dockPage) {
-                                        val globalIndex = pageOffsetStart + centeredRelativeIndex
-                                        if (globalIndex in 0 until pages.size && mainPagerState.currentPage != globalIndex) {
-                                            mainPagerState.animateScrollToPage(globalIndex)
-                                        }
-                                    }
-                                }
-
-                                // Sync dial position when main pager is scrolled externally
-                                LaunchedEffect(mainPagerState.currentPage) {
-                                    if (getPageFromGlobalIndex(mainPagerState.currentPage) == dockPage) {
-                                        val relIndex = mainPagerState.currentPage - pageOffsetStart
-                                        if (relIndex in 0 until pageItems.size && !listState.isScrollInProgress) {
-                                            listState.animateScrollToItem(relIndex)
-                                        }
-                                    }
-                                }
-
-                                Box(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    // Inner Dial Strip bounded strictly within this page (Tightly grouped 50dp items)
-                                    LazyRow(
-                                        state = listState,
-                                        flingBehavior = snapFlingBehavior,
-                                        contentPadding = PaddingValues(horizontal = sidePaddingDp),
-                                        horizontalArrangement = Arrangement.Center,
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        itemsIndexed(pageItems) { relIndex, item ->
-                                            val globalIndex = pageOffsetStart + relIndex
-                                            val isSelected = mainPagerState.currentPage == globalIndex
-
-                                            // 2. Inactive icons: scale = 0.85f, alpha = 0.60f
-                                            val scale by animateFloatAsState(
-                                                targetValue = if (isSelected) 1.0f else 0.85f,
-                                                animationSpec = spring(dampingRatio = 0.7f),
-                                                label = "scale"
-                                            )
-                                            val alpha by animateFloatAsState(
-                                                targetValue = if (isSelected) 1.0f else 0.60f,
-                                                label = "alpha"
-                                            )
-                                            val pillBg by animateColorAsState(
-                                                targetValue = if (isSelected) Color.White.copy(alpha = 0.14f) else Color.Transparent,
-                                                animationSpec = tween(200),
-                                                label = "pillBg"
-                                            )
-                                            val iconTint by animateColorAsState(
-                                                targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.75f),
-                                                animationSpec = tween(200),
-                                                label = "iconTint"
-                                            )
-
-                                            Column(
-                                                modifier = Modifier
-                                                    .width(itemWidthDp)
-                                                    .scale(scale)
-                                                    .alpha(alpha)
-                                                    .clickable {
-                                                        coroutineScope.launch {
-                                                            mainPagerState.animateScrollToPage(globalIndex)
-                                                        }
-                                                    }
-                                                    .padding(vertical = 2.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                verticalArrangement = Arrangement.Center
-                                            ) {
-                                                // Circle active highlight container around the icon (38.dp size)
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(38.dp)
-                                                        .clip(CircleShape)
-                                                        .background(pillBg),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Icon(
-                                                        painter = painterResource(item.iconRes),
-                                                        contentDescription = item.title,
-                                                        modifier = Modifier.size(20.dp),
-                                                        tint = iconTint
-                                                    )
-                                                }
-
-                                                if (isSelected) {
-                                                    Spacer(modifier = Modifier.height(2.dp))
-                                                    Text(
-                                                        text = item.title,
-                                                        style = MaterialTheme.typography.labelSmall.copy(
-                                                            fontSize = 10.sp,
-                                                            fontWeight = FontWeight.Bold
-                                                        ),
-                                                        color = MaterialTheme.colorScheme.primary,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                        textAlign = TextAlign.Center
-                                                    )
-                                                } else {
-                                                    Spacer(modifier = Modifier.height(2.dp))
-                                                    Text(
-                                                        text = "",
-                                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                                        maxLines = 1
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            // Integrated Page Dots Indicator INSIDE the Center Floating Island Dock
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                repeat(3) { index ->
-                                    val active = dockPagerState.currentPage == index
-                                    val width by animateFloatAsState(targetValue = if (active) 14f else 5f, label = "dotWidth")
-                                    val color by animateColorAsState(
-                                        targetValue = if (active) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.30f),
-                                        label = "dotColor"
-                                    )
-                                    Box(
-                                        modifier = Modifier
-                                            .height(5.dp)
-                                            .width(width.dp)
-                                            .clip(CircleShape)
-                                            .background(color)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Modal Bottom Sheet Search Drawer
-        if (showSearchSheet) {
-            ModalBottomSheet(
-                onDismissRequest = {
-                    showSearchSheet = false
-                    searchQuery = ""
-                },
-                sheetState = sheetState,
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                containerColor = MaterialTheme.colorScheme.surface
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 12.dp)
-                ) {
-                    Text(
-                        text = "Buscar en Ajustes",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Escribe para buscar (ej. vibración, idioma, copia)...") },
-                        leadingIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.sym_keyboard_search_rounded),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(16.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    val filteredPages = pages.filterIndexed { _, item ->
-                        searchQuery.isBlank() ||
-                                item.title.contains(searchQuery, ignoreCase = true) ||
-                                item.description.contains(searchQuery, ignoreCase = true)
-                    }
-
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(360.dp)
-                    ) {
-                        items(filteredPages) { item ->
-                            val targetIndex = pages.indexOf(item)
-                            Preference(
-                                name = item.title,
-                                description = item.description,
-                                icon = item.iconRes,
-                                onClick = {
-                                    coroutineScope.launch {
-                                        mainPagerState.animateScrollToPage(targetIndex)
-                                        sheetState.hide()
-                                        showSearchSheet = false
-                                        searchQuery = ""
-                                    }
-                                }
-                            )
-                        }
-                    }
-                }
-            }
+            AboutVersionFooter()
         }
     }
 }
@@ -541,7 +666,7 @@ private fun PreviewScreen() {
     initPreview(LocalContext.current)
     Theme(previewDark) {
         Surface {
-            MainSettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+            MainSettingsScreen {}
         }
     }
 }

@@ -108,6 +108,7 @@ const int JniDataUtils::CODE_POINT_NULL = 0;
         env->CallBooleanMethod(outShortcutProbabilities, addMethodId, integerProbability);
         env->DeleteLocalRef(integerProbability);
     }
+    env->DeleteLocalRef(intArrayClass);
     env->DeleteLocalRef(integerClass);
     env->DeleteLocalRef(arrayListClass);
 }

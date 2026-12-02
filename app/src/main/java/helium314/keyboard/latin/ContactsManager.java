@@ -36,6 +36,8 @@ public class ContactsManager {
      * Use at most this many of the highest affinity contacts.
      */
     public static final int MAX_CONTACT_NAMES = 200;
+    private static final long MAX_LAST_CONTACTED_MS = TimeUnit.DAYS.toMillis(180);
+    private static final double AFFINITY_HALF_LIFE_MS = (double) TimeUnit.DAYS.toMillis(10);
 
     protected static class RankedContact {
         public final String mName;
@@ -74,20 +76,16 @@ public class ContactsManager {
             final float timesWeight = ((float) mTimesContacted + 1) / (maxTimesContacted + 1);
             final long timeSinceLastContact = Math.min(
                     Math.max(0, currentTime - mLastContactedTime),
-                    TimeUnit.MILLISECONDS.convert(180, TimeUnit.DAYS));
+                    MAX_LAST_CONTACTED_MS);
             final float lastTimeWeight = (float) Math.pow(0.5,
-                    timeSinceLastContact / (TimeUnit.MILLISECONDS.convert(10, TimeUnit.DAYS)));
+                    timeSinceLastContact / AFFINITY_HALF_LIFE_MS);
             final float visibleWeight = mInVisibleGroup ? 1.0f : 0.0f;
             mAffinity = (timesWeight + lastTimeWeight + visibleWeight) / 3;
         }
     }
 
-    private static class AffinityComparator implements Comparator<RankedContact> {
-        @Override
-        public int compare(RankedContact contact1, RankedContact contact2) {
-            return Float.compare(contact2.getAffinity(), contact1.getAffinity());
-        }
-    }
+    private static final Comparator<RankedContact> AFFINITY_COMPARATOR =
+            (contact1, contact2) -> Float.compare(contact2.getAffinity(), contact1.getAffinity());
 
     /**
      * Interface to implement for classes interested in getting notified for updates
@@ -171,8 +169,8 @@ public class ContactsManager {
         for (RankedContact contact : contacts) {
             contact.computeAffinity(maxTimesContacted, currentTime);
         }
-        Collections.sort(contacts, new AffinityComparator());
-        final HashSet<String> names = new HashSet<>();
+        Collections.sort(contacts, AFFINITY_COMPARATOR);
+        final HashSet<String> names = new HashSet<>(Math.min(contacts.size(), MAX_CONTACT_NAMES));
         for (int i = 0; i < contacts.size() && names.size() < MAX_CONTACT_NAMES; ++i) {
             names.add(contacts.get(i).mName);
         }

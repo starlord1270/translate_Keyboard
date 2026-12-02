@@ -341,9 +341,10 @@ void Suggest::processDicNodeAsInsertion(DicTraverseSession *traverseSession,
     DicNodeUtils::getAllChildDicNodes(dicNode, traverseSession->getDictionaryStructurePolicy(),
             &childDicNodes);
     const int size = childDicNodes.getSizeAndLock();
+    const int nextCodePoint =
+            traverseSession->getProximityInfoState(0)->getPrimaryCodePointAt(pointIndex + 1);
     for (int i = 0; i < size; i++) {
-        if (traverseSession->getProximityInfoState(0)->getPrimaryCodePointAt(pointIndex + 1)
-                != childDicNodes[i]->getNodeCodePoint()) {
+        if (nextCodePoint != childDicNodes[i]->getNodeCodePoint()) {
             continue;
         }
         DicNode *const childDicNode = childDicNodes[i];
@@ -363,11 +364,12 @@ void Suggest::processDicNodeAsTransposition(DicTraverseSession *traverseSession,
     DicNodeVector childDicNodes2;
     DicNodeUtils::getAllChildDicNodes(dicNode, traverseSession->getDictionaryStructurePolicy(),
             &childDicNodes1);
+    const ProximityInfoState *const pInfoState = traverseSession->getProximityInfoState(0);
     const int childSize1 = childDicNodes1.getSizeAndLock();
     for (int i = 0; i < childSize1; i++) {
-        const ProximityType matchedId1 = traverseSession->getProximityInfoState(0)
-                ->getProximityType(pointIndex + 1, childDicNodes1[i]->getNodeCodePoint(),
-                        true /* checkProximityChars */);
+        const ProximityType matchedId1 = pInfoState->getProximityType(
+                pointIndex + 1, childDicNodes1[i]->getNodeCodePoint(),
+                true /* checkProximityChars */);
         if (!ProximityInfoUtils::isMatchOrProximityChar(matchedId1)) {
             continue;
         }
@@ -378,9 +380,9 @@ void Suggest::processDicNodeAsTransposition(DicTraverseSession *traverseSession,
             const int childSize2 = childDicNodes2.getSizeAndLock();
             for (int j = 0; j < childSize2; j++) {
                 DicNode *const childDicNode2 = childDicNodes2[j];
-                const ProximityType matchedId2 = traverseSession->getProximityInfoState(0)
-                        ->getProximityType(pointIndex, childDicNode2->getNodeCodePoint(),
-                                true /* checkProximityChars */);
+                const ProximityType matchedId2 = pInfoState->getProximityType(
+                        pointIndex, childDicNode2->getNodeCodePoint(),
+                        true /* checkProximityChars */);
                 if (!ProximityInfoUtils::isMatchOrProximityChar(matchedId2)) {
                     continue;
                 }

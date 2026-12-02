@@ -19,6 +19,7 @@
 #include "com_android_inputmethod_latin_BinaryDictionary.h"
 
 #include <cstring> // for memset()
+#include <string>
 #include <vector>
 
 #include "defines.h"
@@ -46,17 +47,14 @@ static jlong latinime_BinaryDictionary_open(JNIEnv *env, jclass clazz, jstring s
         jlong dictOffset, jlong dictSize, jboolean isUpdatable) {
     PROF_INIT;
     PROF_TIMER_START(66);
-    const jsize sourceDirUtf8Length = env->GetStringUTFLength(sourceDir);
-    if (sourceDirUtf8Length <= 0) {
+    std::string sourceDirChars;
+    if (!JniDataUtils::jstringToUtf8(env, sourceDir, &sourceDirChars) || sourceDirChars.empty()) {
         AKLOGE("DICT: Can't get sourceDir string");
         return 0;
     }
-    char sourceDirChars[sourceDirUtf8Length + 1];
-    env->GetStringUTFRegion(sourceDir, 0, env->GetStringLength(sourceDir), sourceDirChars);
-    sourceDirChars[sourceDirUtf8Length] = '\0';
     DictionaryStructureWithBufferPolicy::StructurePolicyPtr dictionaryStructureWithBufferPolicy(
             DictionaryStructureWithBufferPolicyFactory::newPolicyForExistingDictFile(
-                    sourceDirChars, static_cast<int>(dictOffset), static_cast<int>(dictSize),
+                    sourceDirChars.c_str(), static_cast<int>(dictOffset), static_cast<int>(dictSize),
                     isUpdatable == JNI_TRUE));
     if (!dictionaryStructureWithBufferPolicy) {
         return 0;
@@ -71,16 +69,16 @@ static jlong latinime_BinaryDictionary_open(JNIEnv *env, jclass clazz, jstring s
 static jlong latinime_BinaryDictionary_createOnMemory(JNIEnv *env, jclass clazz,
         jlong formatVersion, jstring locale, jobjectArray attributeKeyStringArray,
         jobjectArray attributeValueStringArray) {
-    const jsize localeUtf8Length = env->GetStringUTFLength(locale);
-    char localeChars[localeUtf8Length + 1];
-    env->GetStringUTFRegion(locale, 0, env->GetStringLength(locale), localeChars);
-    localeChars[localeUtf8Length] = '\0';
+    std::string localeChars;
+    if (!JniDataUtils::jstringToUtf8(env, locale, &localeChars)) {
+        return 0;
+    }
     std::vector<int> localeCodePoints;
-    HeaderReadWriteUtils::insertCharactersIntoVector(localeChars, &localeCodePoints);
+    HeaderReadWriteUtils::insertCharactersIntoVector(localeChars.c_str(), &localeCodePoints);
     const int keyCount = env->GetArrayLength(attributeKeyStringArray);
     const int valueCount = env->GetArrayLength(attributeValueStringArray);
     if (keyCount != valueCount) {
-        return false;
+        return 0;
     }
     DictionaryHeaderStructurePolicy::AttributeMap attributeMap =
             JniDataUtils::constructAttributeMap(env, attributeKeyStringArray,
@@ -100,11 +98,11 @@ static bool latinime_BinaryDictionary_flush(JNIEnv *env, jclass clazz, jlong dic
         jstring filePath) {
     Dictionary *dictionary = reinterpret_cast<Dictionary *>(dict);
     if (!dictionary) return false;
-    const jsize filePathUtf8Length = env->GetStringUTFLength(filePath);
-    char filePathChars[filePathUtf8Length + 1];
-    env->GetStringUTFRegion(filePath, 0, env->GetStringLength(filePath), filePathChars);
-    filePathChars[filePathUtf8Length] = '\0';
-    return dictionary->flush(filePathChars);
+    std::string filePathChars;
+    if (!JniDataUtils::jstringToUtf8(env, filePath, &filePathChars)) {
+        return false;
+    }
+    return dictionary->flush(filePathChars.c_str());
 }
 
 static bool latinime_BinaryDictionary_needsToRunGC(JNIEnv *env, jclass clazz,
@@ -118,11 +116,11 @@ static bool latinime_BinaryDictionary_flushWithGC(JNIEnv *env, jclass clazz, jlo
         jstring filePath) {
     Dictionary *dictionary = reinterpret_cast<Dictionary *>(dict);
     if (!dictionary) return false;
-    const jsize filePathUtf8Length = env->GetStringUTFLength(filePath);
-    char filePathChars[filePathUtf8Length + 1];
-    env->GetStringUTFRegion(filePath, 0, env->GetStringLength(filePath), filePathChars);
-    filePathChars[filePathUtf8Length] = '\0';
-    return dictionary->flushWithGC(filePathChars);
+    std::string filePathChars;
+    if (!JniDataUtils::jstringToUtf8(env, filePath, &filePathChars)) {
+        return false;
+    }
+    return dictionary->flushWithGC(filePathChars.c_str());
 }
 
 static void latinime_BinaryDictionary_close(JNIEnv *env, jclass clazz, jlong dict) {
@@ -494,6 +492,9 @@ static int latinime_BinaryDictionary_updateEntriesForInputEvents(JNIEnv *env, jc
         jint timestamp = env->GetIntField(inputEvent, timestampFieldId);
         const NgramContext ngramContext = JniDataUtils::constructNgramContext(env,
                 prevWordArray, isPrevWordBeginningOfSentenceArray, prevWordCount);
+        env->DeleteLocalRef(prevWordArray);
+        env->DeleteLocalRef(isPrevWordBeginningOfSentenceArray);
+        env->DeleteLocalRef(inputEvent);
         // Use 1 for count to indicate the word has inputted.
         dictionary->updateEntriesForWordWithNgramContext(&ngramContext,
                 CodePointArrayView(wordCodePoints, wordLength), isValid,
@@ -501,9 +502,6 @@ static int latinime_BinaryDictionary_updateEntriesForInputEvents(JNIEnv *env, jc
         if (dictionary->needsToRunGC(true /* mindsBlockByGC */)) {
             return i + 1;
         }
-        env->DeleteLocalRef(prevWordArray);
-        env->DeleteLocalRef(isPrevWordBeginningOfSentenceArray);
-        env->DeleteLocalRef(inputEvent);
     }
     return inputEventCount;
 }
@@ -514,14 +512,15 @@ static jstring latinime_BinaryDictionary_getProperty(JNIEnv *env, jclass clazz, 
     if (!dictionary) {
         return env->NewStringUTF("");
     }
-    const jsize queryUtf8Length = env->GetStringUTFLength(query);
-    char queryChars[queryUtf8Length + 1];
-    env->GetStringUTFRegion(query, 0, env->GetStringLength(query), queryChars);
-    queryChars[queryUtf8Length] = '\0';
+    std::string queryChars;
+    if (!JniDataUtils::jstringToUtf8(env, query, &queryChars)) {
+        return env->NewStringUTF("");
+    }
     static const int GET_PROPERTY_RESULT_LENGTH = 100;
     char resultChars[GET_PROPERTY_RESULT_LENGTH];
     resultChars[0] = '\0';
-    dictionary->getProperty(queryChars, queryUtf8Length, resultChars, GET_PROPERTY_RESULT_LENGTH);
+    dictionary->getProperty(queryChars.c_str(), static_cast<int>(queryChars.size()),
+            resultChars, GET_PROPERTY_RESULT_LENGTH);
     return env->NewStringUTF(resultChars);
 }
 
@@ -537,7 +536,7 @@ static DictionaryStructureWithBufferPolicy::StructurePolicyPtr runGCAndGetNewStr
         DictionaryStructureWithBufferPolicy::StructurePolicyPtr structurePolicy,
         const char *const dictFilePath) {
     structurePolicy->flushWithGC(dictFilePath);
-    structurePolicy.release();
+    structurePolicy.reset();
     return DictionaryStructureWithBufferPolicyFactory::newPolicyForExistingDictFile(
             dictFilePath, 0 /* offset */, 0 /* size */, true /* isUpdatable */);
 }
@@ -548,10 +547,10 @@ static bool latinime_BinaryDictionary_migrateNative(JNIEnv *env, jclass clazz, j
     if (!dictionary) {
         return false;
     }
-    const jsize filePathUtf8Length = env->GetStringUTFLength(dictFilePath);
-    char dictFilePathChars[filePathUtf8Length + 1];
-    env->GetStringUTFRegion(dictFilePath, 0, env->GetStringLength(dictFilePath), dictFilePathChars);
-    dictFilePathChars[filePathUtf8Length] = '\0';
+    std::string dictFilePathChars;
+    if (!JniDataUtils::jstringToUtf8(env, dictFilePath, &dictFilePathChars)) {
+        return false;
+    }
 
     const DictionaryHeaderStructurePolicy *const headerPolicy =
             dictionary->getDictionaryStructurePolicy()->getHeaderStructurePolicy();
@@ -577,7 +576,7 @@ static bool latinime_BinaryDictionary_migrateNative(JNIEnv *env, jclass clazz, j
         }
         if (dictionaryStructureWithBufferPolicy->needsToRunGC(true /* mindsBlockByGC */)) {
             dictionaryStructureWithBufferPolicy = runGCAndGetNewStructurePolicy(
-                    std::move(dictionaryStructureWithBufferPolicy), dictFilePathChars);
+                    std::move(dictionaryStructureWithBufferPolicy), dictFilePathChars.c_str());
             if (!dictionaryStructureWithBufferPolicy) {
                 LogUtils::logToJava(env, "Cannot open dict after GC.");
                 return false;
@@ -598,7 +597,7 @@ static bool latinime_BinaryDictionary_migrateNative(JNIEnv *env, jclass clazz, j
                 CodePointArrayView(wordCodePoints, wordCodePointCount));
         if (dictionaryStructureWithBufferPolicy->needsToRunGC(true /* mindsBlockByGC */)) {
             dictionaryStructureWithBufferPolicy = runGCAndGetNewStructurePolicy(
-                    std::move(dictionaryStructureWithBufferPolicy), dictFilePathChars);
+                    std::move(dictionaryStructureWithBufferPolicy), dictFilePathChars.c_str());
             if (!dictionaryStructureWithBufferPolicy) {
                 LogUtils::logToJava(env, "Cannot open dict after GC.");
                 return false;
@@ -612,7 +611,7 @@ static bool latinime_BinaryDictionary_migrateNative(JNIEnv *env, jclass clazz, j
         }
     } while (token != 0);
     // Save to File.
-    dictionaryStructureWithBufferPolicy->flushWithGC(dictFilePathChars);
+    dictionaryStructureWithBufferPolicy->flushWithGC(dictFilePathChars.c_str());
     return true;
 }
 

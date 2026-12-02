@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.keyboard
 
+import android.os.Build
 import android.text.InputType
+import android.widget.Toast
 import android.util.SparseArray
 import android.view.KeyEvent
 import android.view.inputmethod.InputMethodSubtype
+import androidx.core.content.edit
 import androidx.core.util.forEach
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
@@ -13,11 +16,13 @@ import helium314.keyboard.event.HangulEventDecoder
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.event.HardwareEventDecoder
 import helium314.keyboard.event.HardwareKeyboardEventDecoder
+import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.EmojiAltPhysicalKeyDetector
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.InputPointers
@@ -25,15 +30,20 @@ import helium314.keyboard.latin.common.combiningRange
 import helium314.keyboard.latin.common.moveStepsToCharCount
 import helium314.keyboard.latin.define.ProductionFlags
 import helium314.keyboard.latin.inputlogic.InputLogic
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.BackgroundGatheringCache
 import helium314.keyboard.latin.utils.GestureDataGatheringSettings
 import helium314.keyboard.latin.utils.RecapitalizeMode
+import helium314.keyboard.latin.utils.ResourceUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.ThemeMode
+import helium314.keyboard.latin.utils.getStringResourceOrName
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.translation.TranslationManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -49,6 +59,11 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     private val keyboardSwitcher = KeyboardSwitcher.getInstance()
     private val settings = Settings.getInstance()
     private val audioAndHapticFeedbackManager = AudioAndHapticFeedbackManager.getInstance()
+
+    // translation state: one scope for the lifetime of this listener, so that a translation
+    // can never be started twice at the same time (and no scope is leaked per tap)
+    private val translationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var translationInProgress = false
 
     // language slide state
     private var initialSubtype: InputMethodSubtype? = null
@@ -76,7 +91,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         if (!ProductionFlags.IS_HARDWARE_KEYBOARD_SUPPORTED)
             return false
 
-        val keyIdentifier = keyEvent.deviceId.toLong() shl 32 + keyEvent.keyCode
+        val keyIdentifier = (keyEvent.deviceId.toLong() shl 32) + keyEvent.keyCode
         return inputLogic.mCurrentlyPressedHardwareKeys.remove(keyIdentifier)
     }
 
@@ -114,14 +129,78 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 return
             }
             KeyCode.TRANSLATE_CYCLE_LANG -> {
-                val newLang = TranslationManager.getInstance(latinIME).cycleTargetLanguage()
-                val langName = when(newLang) {
-                    "es" -> "Español"
-                    "en" -> "Inglés"
-                    "pt" -> "Portugués"
-                    else -> newLang.uppercase()
+                val manager = TranslationManager.getInstance(latinIME)
+                val (source, target) = manager.cycleTranslationPair()
+                showToast(latinIME.getString(
+                    R.string.translation_pair_active,
+                    manager.getLanguageDisplayName(source),
+                    manager.getLanguageDisplayName(target)
+                ))
+                return
+            }
+            KeyCode.TOGGLE_THEME -> {
+                val prefs = latinIME.prefs()
+                val themes = buildList {
+                    add(KeyboardTheme.THEME_BLACK)
+                    add(KeyboardTheme.THEME_OCEAN)
+                    add(KeyboardTheme.THEME_VIOLETTE)
+                    add(KeyboardTheme.THEME_CLOUDY)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(KeyboardTheme.THEME_DYNAMIC)
+                    add(KeyboardTheme.THEME_DARK)
+                    add(KeyboardTheme.THEME_DARKER)
+                    add(KeyboardTheme.THEME_LIGHT)
+                    KeyboardTheme.getAvailableDefaultColors(prefs, false).forEach {
+                        if (it !in this) add(it)
+                    }
                 }
-                android.widget.Toast.makeText(latinIME, "Traducción hacia: $langName", android.widget.Toast.LENGTH_SHORT).show()
+                val isNight = ThemeMode.isDarkForKeyboard(prefs, ResourceUtils.isNight(latinIME.resources))
+                val current = if (isNight) {
+                    prefs.getString(Settings.PREF_THEME_COLORS_NIGHT, Defaults.PREF_THEME_COLORS_NIGHT)
+                } else {
+                    prefs.getString(Settings.PREF_THEME_COLORS, Defaults.PREF_THEME_COLORS)
+                }
+                val hasCustomImage = Settings.getCustomBackgroundFile(latinIME, false, false).isFile ||
+                    Settings.getCustomBackgroundFile(latinIME, true, false).isFile ||
+                    Settings.getCustomBackgroundFile(latinIME, false, true).isFile ||
+                    Settings.getCustomBackgroundFile(latinIME, true, true).isFile
+                val wasUsingImage = hasCustomImage &&
+                    prefs.getBoolean(Settings.PREF_USE_BACKGROUND_IMAGE, Defaults.PREF_USE_BACKGROUND_IMAGE)
+
+                // If background image mode was active, switching to color mode first keeps the current color;
+                // subsequent taps in color mode cycle through all available keyboard color themes.
+                val targetTheme = if (wasUsingImage && current != null) {
+                    current
+                } else {
+                    themes[(themes.indexOf(current) + 1) % themes.size]
+                }
+                prefs.edit {
+                    putBoolean(Settings.PREF_USE_BACKGROUND_IMAGE, false)
+                    putString(Settings.PREF_THEME_COLORS, targetTheme)
+                    putString(Settings.PREF_THEME_COLORS_NIGHT, targetTheme)
+                }
+                Settings.clearCachedBackgroundImages()
+                KeyboardIconsSet.needsReload = true
+                keyboardSwitcher.setThemeNeedsReload()
+                showToast(targetTheme.getStringResourceOrName("theme_name_", latinIME))
+                return
+            }
+            KeyCode.TOGGLE_BACKGROUND_IMAGE -> {
+                val hasCustomImage = Settings.getCustomBackgroundFile(latinIME, false, false).isFile ||
+                    Settings.getCustomBackgroundFile(latinIME, true, false).isFile ||
+                    Settings.getCustomBackgroundFile(latinIME, false, true).isFile ||
+                    Settings.getCustomBackgroundFile(latinIME, true, true).isFile
+                if (!hasCustomImage) {
+                    showToast(latinIME.getString(R.string.background_image_not_configured))
+                    return
+                }
+                val prefs = latinIME.prefs()
+                val enableImage = !prefs.getBoolean(Settings.PREF_USE_BACKGROUND_IMAGE, Defaults.PREF_USE_BACKGROUND_IMAGE)
+                prefs.edit { putBoolean(Settings.PREF_USE_BACKGROUND_IMAGE, enableImage) }
+                Settings.clearCachedBackgroundImages()
+                keyboardSwitcher.setThemeNeedsReload()
+                showToast(latinIME.getString(
+                    if (enableImage) R.string.background_image_enabled else R.string.background_image_solid_colors
+                ))
                 return
             }
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
@@ -526,51 +605,77 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         }
     }
 
+    private fun showToast(message: String) {
+        Toast.makeText(latinIME, message, Toast.LENGTH_SHORT).show()
+    }
+
+    /** Translates the selected text, or the sentence before the cursor if nothing is selected. */
     private fun handleTranslation() {
+        if (translationInProgress) return // ignore repeated taps while a translation is running
         val ic = connection
-        val selectedText = ic.getSelectedText(0)?.toString()
+        val manager = TranslationManager.getInstance(latinIME)
 
-        var textToTranslate = ""
-        var deleteLengthBefore = 0
+        val selected = ic.getSelectedText(0)?.toString()
+        val replacesSelection = !selected.isNullOrBlank()
 
-        if (!selectedText.isNullOrEmpty()) {
-            textToTranslate = selectedText
+        val textToTranslate: String
+        var replaceLengthBefore = 0
+        if (replacesSelection) {
+            textToTranslate = selected.trim()
         } else {
-            val textBefore = ic.getTextBeforeCursor(2000, 0)?.toString() ?: ""
-            if (textBefore.isNotEmpty()) {
-                val sentenceStart = textBefore.lastIndexOfAny(charArrayOf('.', '!', '?', '\n')).let { if (it == -1) 0 else it + 1 }
-                textToTranslate = textBefore.substring(sentenceStart)
-                deleteLengthBefore = textToTranslate.length
-                textToTranslate = textToTranslate.trimStart()
-            }
+            val textBefore = ic.getTextBeforeCursor(MAX_TRANSLATION_LENGTH, 0)?.toString().orEmpty()
+            val sentenceStart = textBefore.lastIndexOfAny(SENTENCE_END_CHARS).let { if (it == -1) 0 else it + 1 }
+            val sentence = textBefore.substring(sentenceStart)
+            textToTranslate = sentence.trim()
+            val leadingWhitespaceLength = sentence.indexOfFirst { !it.isWhitespace() }.let { if (it == -1) sentence.length else it }
+            replaceLengthBefore = sentence.length - leadingWhitespaceLength
         }
 
-        if (textToTranslate.isBlank()) {
-            android.widget.Toast.makeText(latinIME, "Escribe una oración o selecciona texto para traducir", android.widget.Toast.LENGTH_SHORT).show()
+        if (textToTranslate.isEmpty()) {
+            showToast(latinIME.getString(R.string.translation_nothing_to_translate))
             return
         }
 
-        val manager = TranslationManager.getInstance(latinIME)
-        val targetLangName = when(manager.targetLanguage) {
-            "es" -> "Español"
-            "en" -> "Inglés"
-            "pt" -> "Portugués"
-            else -> manager.targetLanguage.uppercase()
-        }
-
-        CoroutineScope(Dispatchers.Main).launch {
-            val translated = manager.translateText(textToTranslate)
-            if (translated.isNotBlank()) {
-                if (deleteLengthBefore > 0) {
-                    ic.deleteTextBeforeCursor(deleteLengthBefore)
-                }
-                ic.commitText(translated, 1)
-                android.widget.Toast.makeText(latinIME, "Traducido a $targetLangName", android.widget.Toast.LENGTH_SHORT).show()
+        val activeSource = manager.sourceLanguage
+        val activeTarget = manager.targetLanguage
+        translationInProgress = true
+        translationScope.launch {
+            val translated: String?
+            try {
+                translated = manager.translateText(textToTranslate)
+            } finally {
+                translationInProgress = false
             }
+            if (translated.isNullOrBlank()) {
+                showToast(latinIME.getString(R.string.translation_failed))
+                return@launch
+            }
+            if (translated.equals(textToTranslate, ignoreCase = true)) {
+                // same text: either source == target or the text was already in target language
+                showToast(latinIME.getString(
+                    R.string.translation_unchanged_pair,
+                    manager.getLanguageDisplayName(activeSource),
+                    manager.getLanguageDisplayName(activeTarget)
+                ))
+                return@launch
+            }
+            // one batch edit so a single undo restores the original text
+            ic.beginBatchEdit()
+            try {
+                if (!replacesSelection && replaceLengthBefore > 0)
+                    ic.deleteTextBeforeCursor(replaceLengthBefore)
+                ic.commitText(translated, 1)
+            } finally {
+                ic.endBatchEdit()
+            }
+            showToast(latinIME.getString(R.string.translation_done, manager.getLanguageDisplayName(activeTarget)))
         }
     }
 
     companion object {
+        private const val MAX_TRANSLATION_LENGTH = 2000
+        private val SENTENCE_END_CHARS = charArrayOf('.', '!', '?', '\n', '。', '！', '？')
+
         private enum class MetaPressState {
             UNSET, // default state, not active
             SET, // enabled without onPressKey (e.g. in popup)

@@ -115,7 +115,7 @@ public final class StringUtils {
     public static int[] toCodePointArray(@NonNull final CharSequence charSequence,
                                          final int startIndex, final int endIndex) {
         final int length = charSequence.length();
-        if (length <= 0) {
+        if (length <= 0 || endIndex <= startIndex) {
             return EMPTY_CODEPOINTS;
         }
         final int[] codePoints =
@@ -147,13 +147,13 @@ public final class StringUtils {
                                                             @NonNull final CharSequence charSequence, final int startIndex, final int endIndex,
                                                             final boolean downCase) {
         int destIndex = 0;
-        for (int index = startIndex; index < endIndex;
-             index = Character.offsetByCodePoints(charSequence, index, 1)) {
+        for (int index = startIndex; index < endIndex; ) {
             final int codePoint = Character.codePointAt(charSequence, index);
             // TODO: stop using this, as it's not aware of the locale and does not always do
             // the right thing.
             destination[destIndex] = downCase ? Character.toLowerCase(codePoint) : codePoint;
             destIndex++;
+            index += Character.charCount(codePoint);
         }
         return destIndex;
     }
@@ -252,7 +252,7 @@ public final class StringUtils {
                                                              @NonNull final int[] sortedSeparators) {
         boolean needsCapsNext = true;
         final int len = text.length();
-        for (int i = 0; i < len; i = text.offsetByCodePoints(i, 1)) {
+        for (int i = 0; i < len; ) {
             final int codePoint = text.codePointAt(i);
             if (Character.isLetter(codePoint)) {
                 if ((needsCapsNext && !Character.isUpperCase(codePoint))
@@ -262,6 +262,7 @@ public final class StringUtils {
             }
             // We need a capital letter next if this is a separator.
             needsCapsNext = (Arrays.binarySearch(sortedSeparators, codePoint) >= 0);
+            i += Character.charCount(codePoint);
         }
         return true;
     }
@@ -271,18 +272,21 @@ public final class StringUtils {
     @NonNull
     public static String capitalizeEachWord(@NonNull final String text,
                                             @NonNull final int[] sortedSeparators, @NonNull final Locale locale) {
-        final StringBuilder builder = new StringBuilder();
-        boolean needsCapsNext = true;
         final int len = text.length();
-        for (int i = 0; i < len; i = text.offsetByCodePoints(i, 1)) {
-            final String nextChar = text.substring(i, text.offsetByCodePoints(i, 1));
+        final StringBuilder builder = new StringBuilder(len);
+        boolean needsCapsNext = true;
+        for (int i = 0; i < len; ) {
+            final int codePoint = text.codePointAt(i);
+            final int nextIndex = i + Character.charCount(codePoint);
+            final String nextChar = text.substring(i, nextIndex);
             if (needsCapsNext) {
                 builder.append(nextChar.toUpperCase(locale));
             } else {
                 builder.append(nextChar.toLowerCase(locale));
             }
             // We need a capital letter next if this is a separator.
-            needsCapsNext = (Arrays.binarySearch(sortedSeparators, nextChar.codePointAt(0)) >= 0);
+            needsCapsNext = (Arrays.binarySearch(sortedSeparators, codePoint) >= 0);
+            i = nextIndex;
         }
         return builder.toString();
     }
@@ -416,11 +420,13 @@ public final class StringUtils {
     }
 
     public static boolean isEmptyStringOrWhiteSpaces(@NonNull final String s) {
-        final int N = codePointCount(s);
-        for (int i = 0; i < N; ++i) {
-            if (!Character.isWhitespace(s.codePointAt(i))) {
+        final int len = s.length();
+        for (int i = 0; i < len; ) {
+            final int codePoint = s.codePointAt(i);
+            if (!Character.isWhitespace(codePoint)) {
                 return false;
             }
+            i += Character.charCount(codePoint);
         }
         return true;
     }

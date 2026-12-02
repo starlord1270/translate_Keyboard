@@ -26,12 +26,14 @@ import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
+import androidx.core.content.edit
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.dialogs.InfoDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun BackgroundImagePref(setting: Setting, isLandscape: Boolean) {
@@ -54,8 +56,11 @@ fun BackgroundImagePref(setting: Setting, isLandscape: Boolean) {
         showSelectionDialog = false
         showDayNightDialog = false
         scope.launch(Dispatchers.IO) {
-            if (!setBackgroundImage(ctx, uri, isNight, isLandscape))
-                showErrorDialog = true
+            val ok = setBackgroundImage(ctx, uri, isNight, isLandscape)
+            withContext(Dispatchers.Main) {
+                if (ok) KeyboardSwitcher.getInstance().setThemeNeedsReload()
+                else showErrorDialog = true
+            }
         }
     }
     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -117,13 +122,16 @@ fun BackgroundImagePref(setting: Setting, isLandscape: Boolean) {
 private fun setBackgroundImage(ctx: Context, uri: Uri, isNight: Boolean, isLandscape: Boolean): Boolean {
     val imageFile = Settings.getCustomBackgroundFile(ctx, isNight, isLandscape)
     FileUtils.copyContentUriToNewFile(uri, ctx, imageFile)
-    KeyboardSwitcher.getInstance().setThemeNeedsReload()
     try {
-        BitmapFactory.decodeFile(imageFile.absolutePath)
+        if (BitmapFactory.decodeFile(imageFile.absolutePath) == null) {
+            imageFile.delete()
+            return false
+        }
     } catch (_: Exception) {
         imageFile.delete()
         return false
     }
+    ctx.prefs().edit { putBoolean(Settings.PREF_USE_BACKGROUND_IMAGE, true) }
     Settings.clearCachedBackgroundImages()
     return true
 }

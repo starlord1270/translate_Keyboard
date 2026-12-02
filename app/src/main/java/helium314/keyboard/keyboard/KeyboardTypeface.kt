@@ -66,19 +66,10 @@ object KeyboardTypeface {
         return cachedCustomFontFamily
     }
 
-    private var cachedOutfitTypeface: Typeface? = null
-
-    private fun getOutfitTypeface(): Typeface {
-        if (cachedOutfitTypeface == null) {
-            val context = Settings.getCurrentContext()
-            if (context != null) {
-                runCatching {
-                    cachedOutfitTypeface = androidx.core.content.res.ResourcesCompat.getFont(context, helium314.keyboard.latin.R.font.outfit)
-                }
-            }
-        }
-        return cachedOutfitTypeface ?: Typeface.DEFAULT
-    }
+    // note: the bundled Outfit font must not be used for the keyboard keys. It only covers the
+    // Latin script (~360 glyphs), so keys of other scripts (Cyrillic, Greek, Arabic, Indic, CJK,
+    // Thai, ...) and even some key symbols like the delete icon would lose their glyphs.
+    // Outfit is used for the settings UI only, see helium314.keyboard.latin.utils.Theme.
 
     @JvmStatic
     fun resolve(
@@ -89,7 +80,7 @@ object KeyboardTypeface {
         return if (emojiTypeface != null && text != null && isEmoji(text)) {
             emojiTypeface
         } else {
-            customTypeface() ?: getOutfitTypeface()
+            customTypeface() ?: defaultTypeface
         }
     }
 

@@ -19,9 +19,6 @@ import helium314.keyboard.latin.common.Constants.Separators
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ToolbarKey.*
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.util.EnumMap
 import java.util.Locale
 
@@ -44,10 +41,9 @@ fun setToolbarButtonsActivatedStateOnPrefChange(buttonsGroup: ViewGroup, key: St
         && key?.startsWith(Settings.PREF_ONE_HANDED_MODE_PREFIX) == false)
         return
 
-    GlobalScope.launch {
-        delay(10) // need to wait until SettingsValues are reloaded
+    buttonsGroup.postDelayed({
         buttonsGroup.forEach { if (it is ImageButton) setToolbarButtonActivatedState(it) }
-    }
+    }, 10)
 }
 
 private fun setToolbarButtonActivatedState(button: ImageButton) {
@@ -96,6 +92,8 @@ fun getCodeForToolbarKey(key: ToolbarKey) = Settings.getInstance().getCustomTool
     FLOATING -> KeyCode.TOGGLE_FLOATING_WINDOW
     BACKGROUND_GATHERING -> KeyCode.BACKGROUND_GATHERING
     TRANSLATE -> KeyCode.TRANSLATE_TEXT
+    THEME -> KeyCode.TOGGLE_THEME
+    BACKGROUND_IMAGE -> KeyCode.TOGGLE_BACKGROUND_IMAGE
 }
 
 fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getCustomToolbarLongpressCode(key) ?: when (key) {
@@ -116,6 +114,8 @@ fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getC
     PAGE_DOWN -> KeyCode.MOVE_END_OF_PAGE
     BACKGROUND_GATHERING -> KeyCode.BACKGROUND_GATHERING_TEMP_OFF
     TRANSLATE -> KeyCode.TRANSLATE_CYCLE_LANG
+    THEME -> KeyCode.UNSPECIFIED
+    BACKGROUND_IMAGE -> KeyCode.UNSPECIFIED
     else -> KeyCode.UNSPECIFIED
 }
 
@@ -123,7 +123,7 @@ fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getC
 enum class ToolbarKey {
     VOICE, CLIPBOARD, NUMPAD, DPAD, UNDO, REDO, SETTINGS, SELECT_ALL, SELECT_WORD, COPY, CUT, PASTE, ONE_HANDED, FLOATING, SPLIT,
     INCOGNITO, AUTOCORRECT, CLEAR_CLIPBOARD, CLOSE_HISTORY, EMOJI, LEFT, RIGHT, UP, DOWN, WORD_LEFT, WORD_RIGHT,
-    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING, TRANSLATE
+    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING, TRANSLATE, THEME, BACKGROUND_IMAGE
 }
 
 enum class ToolbarMode {
@@ -133,14 +133,16 @@ enum class ToolbarMode {
 val toolbarKeyStrings = entries.associateWithTo(EnumMap(ToolbarKey::class.java)) { it.toString().lowercase(Locale.US) }
 
 val defaultToolbarPref by lazy {
-    val default = listOf(SETTINGS, VOICE, TRANSLATE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)
+    val default = listOf(SETTINGS, VOICE, TRANSLATE, THEME, BACKGROUND_IMAGE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)
     val others = entries.filterNot { it in default || it == CLOSE_HISTORY }
     default.joinToString(Separators.ENTRY) { it.name + Separators.KV + true } + Separators.ENTRY +
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
 }
 
-val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {
-    it.name + Separators.KV + false
+val defaultPinnedToolbarPref by lazy {
+    entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {
+        it.name + Separators.KV + false
+    }
 }
 
 val defaultClipboardToolbarPref by lazy {
@@ -160,6 +162,14 @@ fun upgradeToolbarPrefs(prefs: SharedPreferences) {
 private fun upgradeToolbarPref(prefs: SharedPreferences, pref: String, default: String) {
     if (!prefs.contains(pref)) return
     val list = prefs.getString(pref, default)!!.split(Separators.ENTRY).toMutableList()
+    if (pref == Settings.PREF_TOOLBAR_KEYS) {
+        val bgPrefix = ToolbarKey.BACKGROUND_IMAGE.name + Separators.KV
+        if (list.none { it.startsWith(bgPrefix) }) {
+            val themeIdx = list.indexOfFirst { it.startsWith(ToolbarKey.THEME.name + Separators.KV) }
+            if (themeIdx >= 0) list.add(themeIdx + 1, "${bgPrefix}true")
+            else list.add("${bgPrefix}true")
+        }
+    }
     val splitDefault = defaultToolbarPref.split(Separators.ENTRY)
     splitDefault.forEach { entry ->
         val keyWithSeparator = entry.substringBefore(Separators.KV) + Separators.KV
@@ -207,16 +217,18 @@ fun removePinnedKey(prefs: SharedPreferences, key: ToolbarKey) {
 
 private fun getEnabledToolbarKeys(prefs: SharedPreferences, pref: String, default: String): List<ToolbarKey> {
     val string = prefs.getString(pref, default)!!
-    return string.split(Separators.ENTRY).mapNotNull {
-        val split = it.split(Separators.KV)
-        if (split.last() == "true") {
+    val result = ArrayList<ToolbarKey>()
+    for (entry in string.splitToSequence(Separators.ENTRY)) {
+        val sep = entry.indexOf(Separators.KV)
+        if (sep <= 0) continue
+        if (entry.length == sep + 5 && entry.endsWith("true")) {
             try {
-                ToolbarKey.valueOf(split.first())
+                result.add(ToolbarKey.valueOf(entry.substring(0, sep)))
             } catch (_: IllegalArgumentException) {
-                null
             }
-        } else null
+        }
     }
+    return result
 }
 
 fun writeCustomKeyCodes(prefs: SharedPreferences, codes: EnumMap<ToolbarKey, Pair<Int?, Int?>>) {
@@ -226,13 +238,15 @@ fun writeCustomKeyCodes(prefs: SharedPreferences, codes: EnumMap<ToolbarKey, Pai
 
 fun readCustomKeyCodes(prefs: SharedPreferences): EnumMap<ToolbarKey, Pair<Int?, Int?>> {
     val map = EnumMap<ToolbarKey, Pair<Int?, Int?>>(ToolbarKey::class.java)
-    prefs.getString(Settings.PREF_TOOLBAR_CUSTOM_KEY_CODES, Defaults.PREF_TOOLBAR_CUSTOM_KEY_CODES)!!
-        .split(";").forEach {
-            runCatching {
-                val s = it.split(",")
-                map[ToolbarKey.valueOf(s[0])] = s[1].toIntOrNull() to s[2].toIntOrNull()
-            }
+    val raw = prefs.getString(Settings.PREF_TOOLBAR_CUSTOM_KEY_CODES, Defaults.PREF_TOOLBAR_CUSTOM_KEY_CODES)!!
+    if (raw.isEmpty()) return map
+    for (entry in raw.splitToSequence(";")) {
+        if (entry.isEmpty()) continue
+        runCatching {
+            val s = entry.split(",")
+            map[ToolbarKey.valueOf(s[0])] = s[1].toIntOrNull() to s[2].toIntOrNull()
         }
+    }
     return map
 }
 

@@ -9,11 +9,11 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"
     tools:ignore="MissingTranslation">
     <!-- Name of Android spell checker service. The app name should not be translated. -->
-    <string name="spell_checker_service_name">HeliBoard Spell Checker</string>
+    <string name="spell_checker_service_name">Translate Keyboard Spell Checker</string>
     <!-- Title for IME settings screen. The app name should not be translated. -->
-    <string name="ime_settings">HeliBoard Settings</string>
+    <string name="ime_settings">Translate Keyboard Settings</string>
     <!-- Title for the spell checking service settings screen. The app name should not be translated. -->
-    <string name="android_spell_checker_settings">HeliBoard Spell Checker Settings</string>
+    <string name="android_spell_checker_settings">Translate Keyboard Spell Checker Settings</string>
     <!-- Option to provide vibrate/haptic feedback on keypress -->
     <string name="vibrate_on_keypress">Vibrate on keypress</string>
     <!-- Option to provide vibrate/haptic feedback on keypress even in do not disturb mode -->
@@ -226,6 +226,13 @@
     <string name="delete_swipe_summary">Perform a swipe from the delete key to select and remove bigger portions of text at once</string>
     <!-- Preferences item and dialog title for backup and restore -->
     <string name="backup_restore_title">Backup and restore</string>
+    <string name="backup_folder_title">Backup folder</string>
+    <string name="backup_folder_current">Folder: %1$s</string>
+    <string name="backup_folder_ask_every_time">Ask location every time (tap to choose folder)</string>
+    <string name="backup_folder_selected">Backup folder set: %1$s</string>
+    <string name="backup_change_folder">Change folder</string>
+    <string name="backup_clear_folder">Ask every time</string>
+    <string name="backup_saved_in_folder">Backup saved in %1$s</string>
     <!-- Message for backup and restore dialog -->
     <string name="backup_restore_message">Save or load from file. Warning: restore will overwrite existing data</string>
     <!-- Error message for backup -->
@@ -1305,6 +1312,103 @@ New dictionary:
     <!-- Link text for gesture data visualization tool (parsed as HTML)
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
+
+    <!-- Translate Keyboard (fork) additions -->
+    <!-- Label of the translate toolbar key (looked up by the lowercased toolbar key name) -->
+    <string name="translate" tools:keep="@string/translate">Translate</string>
+    <!-- Label of the keyboard color theme toolbar key -->
+    <string name="theme" tools:keep="@string/theme">Keyboard theme</string>
+    <string name="background_image" tools:keep="@string/background_image">Solid color / image</string>
+    <string name="background_image_enabled">Background: custom image</string>
+    <string name="background_image_solid_colors">Background: solid colors</string>
+    <string name="background_image_not_configured">No background image configured. Add one in Appearance settings.</string>
+
+    <!-- Light/dark/system selection (settings and toolbar quick toggle) -->
+    <string name="theme_mode">Light / dark theme</string>
+    <string name="theme_mode_summary">Choose if the app and the keyboard use light or dark colors. "Follow system" also respects the automatic day/night setting.</string>
+    <string name="theme_mode_system">Follow system</string>
+    <string name="theme_mode_light">Light theme</string>
+    <string name="theme_mode_dark">Dark theme</string>
+    <string name="theme_mode_toggle_description">Switch between light and dark theme</string>
+
+    <!-- Translation screen -->
+    <string name="settings_screen_translation">Translation</string>
+    <string name="settings_description_translation">Offline translation, languages and engine</string>
+    <string name="translation_source_language_title">Translate from</string>
+    <string name="translation_target_language_title">Translate into</string>
+    <string name="translation_engine_title">Translation engine</string>
+    <string name="translation_engine_mlkit">ML Kit on-device translation</string>
+    <string name="translation_engine_system">Android system translation service</string>
+    <string name="translation_engine_unavailable">Not available on this device</string>
+    <string name="translation_prefer_system_engine">Prefer the system translation service</string>
+    <string name="translation_prefer_system_engine_summary">On Android 12 and newer, try the on-device translation service of the system first and fall back to ML Kit if it is not usable</string>
+    <string name="translation_how_it_works_title">How it works</string>
+    <string name="translation_how_it_works_summary">Translation happens entirely on the device. The language models are downloaded once through Google Play services (about 30 MB per language pair); afterwards no connection is needed and your text never leaves the phone.\n\nThis is why the app does ask for the internet permission — it is only used to download the models.</string>
+    <string name="translation_toolbar_hint_title">Using the translate key</string>
+    <string name="translation_toolbar_hint_summary">Add the translate key to the toolbar in "Toolbar", then tap it to translate the selected text or the sentence before the cursor. A long press cycles directions (e.g. Spanish ↔ English, Portuguese ↔ Spanish).</string>
+    <string name="translation_target_language">Translating into %1$s</string>
+    <string name="translation_pair_active">Translating: %1$s → %2$s</string>
+    <string name="translation_done">Translated into %1$s</string>
+    <string name="translation_failed">Could not translate. The language model may still have to be downloaded.</string>
+    <string name="translation_unchanged">No change: the text already is in the target language</string>
+    <string name="translation_unchanged_pair">No change (%1$s → %2$s). Long-press Translate to switch direction.</string>
+    <string name="translation_models_ready">Offline models ready: %1$s</string>
+    <string name="translation_models_missing">Download languages to start translating (%1$s)</string>
+    <string name="translation_download_button">Download</string>
+    <string name="translation_download_dialog_title">Download translation languages</string>
+    <string name="translation_download_preparing">Preparing download…</string>
+    <string name="translation_download_step">Downloading %1$s (%2$d of %3$d)…</string>
+    <string name="translation_download_failed_lang">Could not download %1$s. Check your internet connection.</string>
+    <string name="translation_download_retry">Retry</string>
+    <string name="translation_models_downloading">Downloading offline translation models…</string>
+    <string name="translation_models_downloaded">Offline models ready for Spanish, English and Portuguese</string>
+    <string name="translation_models_download_failed">Could not download all models. Check your internet connection.</string>
+    <string name="translation_nothing_to_translate">Write a sentence or select text to translate</string>
+
+    <!-- Main settings screen -->
+    <string name="main_tab_configuration">Settings</string>
+    <string name="main_tab_information">Information</string>
+    <string name="main_section_core">Translation &amp; languages</string>
+    <string name="main_section_customization">Keyboard &amp; appearance</string>
+    <string name="main_section_typing">Typing &amp; tools</string>
+    <string name="info_section_status">Current status</string>
+    <string name="info_section_translation_guide">Translation guide</string>
+    <string name="info_section_links">Links &amp; diagnostics</string>
+    <string name="about_community_label">Community</string>
+    <string name="about_feedback_label">Feedback</string>
+    <string name="about_license_label">License</string>
+    <string name="languages_search_placeholder">Search languages…</string>
+    <string name="languages_show_all">Show all (%1$d)</string>
+    <string name="languages_show_enabled_only">Show active only</string>
+    <string name="dictionaries_search_placeholder">Search dictionaries…</string>
+    <string name="settings_description_language">Active languages, keyboards and layouts</string>
+    <string name="settings_description_preferences">Vibration, sound, height and interaction</string>
+    <string name="settings_description_appearance">Themes, colors, font and visual design</string>
+    <string name="settings_description_toolbar">Customize the shortcuts of the top bar</string>
+    <string name="settings_description_correction">Autocorrect and text suggestions</string>
+    <string name="settings_description_layouts">Symbols, numbers and secondary characters</string>
+    <string name="settings_description_dictionary">Personal dictionary and saved words</string>
+    <string name="settings_description_advanced">Backup, restore and advanced options</string>
+    <string name="settings_description_about">App information and open source licenses</string>
+    <string name="settings_description_gesture">Write by sliding your finger over the keys</string>
+    <string name="settings_search_sheet_title">Search settings</string>
+    <string name="settings_search_sheet_placeholder">Type to search (e.g. vibration, language, backup)…</string>
+
+    <!-- Appearance screen -->
+    <string name="live_keyboard_test_title">Live keyboard test</string>
+    <string name="live_keyboard_test_placeholder">Tap here to open the keyboard and try it…</string>
+    <string name="main_color_theme_title">Main color theme</string>
+    <string name="keyboard_size_adjust_title">Adjust keyboard size directly</string>
+    <string name="keyboard_height_title">Keyboard height</string>
+    <string name="keyboard_side_padding_title">Side padding</string>
+    <string name="keyboard_switch_active_hint">Another keyboard is currently active. Tap here to select this keyboard so you can see changes live.</string>
+
+    <!-- Text correction screen -->
+    <string name="autocorrect_aggressiveness_title">Autocorrect aggressiveness</string>
+
+    <!-- Preferences screen -->
+    <string name="test_vibration">Test vibration now</string>
+    <string name="test_key_sound">Test key sound now</string>
 
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

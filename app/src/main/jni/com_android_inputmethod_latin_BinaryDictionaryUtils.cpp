@@ -18,6 +18,9 @@
 
 #include "com_android_inputmethod_latin_BinaryDictionaryUtils.h"
 
+#include <string>
+#include <vector>
+
 #include "defines.h"
 #include "dictionary/utils/dict_file_writing_utils.h"
 #include "jni.h"
@@ -32,17 +35,14 @@ namespace latinime {
 static jboolean latinime_BinaryDictionaryUtils_createEmptyDictFile(JNIEnv *env, jclass clazz,
         jstring filePath, jlong dictVersion, jstring locale, jobjectArray attributeKeyStringArray,
         jobjectArray attributeValueStringArray) {
-    const jsize filePathUtf8Length = env->GetStringUTFLength(filePath);
-    char filePathChars[filePathUtf8Length + 1];
-    env->GetStringUTFRegion(filePath, 0, env->GetStringLength(filePath), filePathChars);
-    filePathChars[filePathUtf8Length] = '\0';
-
-    const jsize localeUtf8Length = env->GetStringUTFLength(locale);
-    char localeChars[localeUtf8Length + 1];
-    env->GetStringUTFRegion(locale, 0, env->GetStringLength(locale), localeChars);
-    localeChars[localeUtf8Length] = '\0';
+    std::string filePathChars;
+    std::string localeChars;
+    if (!JniDataUtils::jstringToUtf8(env, filePath, &filePathChars)
+            || !JniDataUtils::jstringToUtf8(env, locale, &localeChars)) {
+        return false;
+    }
     std::vector<int> localeCodePoints;
-    HeaderReadWriteUtils::insertCharactersIntoVector(localeChars, &localeCodePoints);
+    HeaderReadWriteUtils::insertCharactersIntoVector(localeChars.c_str(), &localeCodePoints);
 
     const int keyCount = env->GetArrayLength(attributeKeyStringArray);
     const int valueCount = env->GetArrayLength(attributeValueStringArray);
@@ -52,8 +52,8 @@ static jboolean latinime_BinaryDictionaryUtils_createEmptyDictFile(JNIEnv *env, 
     DictionaryHeaderStructurePolicy::AttributeMap attributeMap =
             JniDataUtils::constructAttributeMap(env, attributeKeyStringArray,
                     attributeValueStringArray);
-    return DictFileWritingUtils::createEmptyDictFile(filePathChars, static_cast<int>(dictVersion),
-            localeCodePoints, &attributeMap);
+    return DictFileWritingUtils::createEmptyDictFile(filePathChars.c_str(),
+            static_cast<int>(dictVersion), localeCodePoints, &attributeMap);
 }
 
 static jfloat latinime_BinaryDictionaryUtils_calcNormalizedScore(JNIEnv *env, jclass clazz,

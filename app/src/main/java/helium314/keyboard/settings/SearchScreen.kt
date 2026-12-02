@@ -6,10 +6,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -21,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -44,15 +47,25 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.BackButton
 import helium314.keyboard.latin.utils.CloseIcon
 import helium314.keyboard.latin.utils.SearchIcon
+import helium314.keyboard.latin.utils.ThemeMode
+import helium314.keyboard.latin.utils.isAppInDarkMode
 import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.PreferenceGroupCard
+
+private class SettingsSection(
+    val titleRes: Int?,
+    val keys: MutableList<Any?> = mutableListOf(),
+)
 
 @Composable
 fun SearchSettingsScreen(
@@ -61,6 +74,8 @@ fun SearchSettingsScreen(
     settings: List<Any?>,
     content: @Composable (ColumnScope.() -> Unit)? = null // overrides settings if not null
 ) {
+    val sections = groupSettingsIntoSections(settings)
+
     SearchScreen(
         onClickBack = onClickBack,
         title = { Text(title) },
@@ -70,26 +85,29 @@ fun SearchSettingsScreen(
                 Scaffold(
                     contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)
                 ) { innerPadding ->
-                    val validItems = remember(settings) { settings.filterNotNull() }
-                    LazyColumn(
-                        modifier = Modifier.padding(innerPadding)
+                    Column(
+                        Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
                     ) {
-                        items(
-                            items = validItems,
-                            key = { item ->
-                                when (item) {
-                                    is Int -> "cat_$item"
-                                    is String -> "pref_$item"
-                                    else -> item.hashCode().toString()
+                        sections.forEach { section ->
+                            val visibleKeys = section.keys.filterNotNull()
+                            if (section.titleRes != null) {
+                                PreferenceCategory(stringResource(section.titleRes))
+                            }
+                            if (visibleKeys.isNotEmpty()) {
+                                PreferenceGroupCard {
+                                    visibleKeys.forEachIndexed { index, key ->
+                                        SettingsActivity.settingsContainer[key]?.Preference()
+                                        if (index < visibleKeys.lastIndex) {
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(horizontal = 16.dp),
+                                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                        ) { item ->
-                            if (item is Int) {
-                                PreferenceCategory(stringResource(item))
-                            } else {
-                                SettingsActivity.settingsContainer[item]?.Preference()
-                            }
                         }
+                        Spacer(Modifier.height(12.dp))
                     }
                 }
             }
@@ -97,6 +115,54 @@ fun SearchSettingsScreen(
         filteredItems = { SettingsActivity.settingsContainer.filter(it) },
         itemContent = { it.Preference() }
     )
+}
+
+@Composable
+fun InlineSettingsList(settings: List<Any?>) {
+    val sections = groupSettingsIntoSections(settings)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        sections.forEach { section ->
+            val visibleKeys = section.keys.filterNotNull()
+            if (visibleKeys.isEmpty()) return@forEach
+            if (section.titleRes != null) {
+                Text(
+                    text = stringResource(section.titleRes),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)
+                )
+            }
+            visibleKeys.forEachIndexed { index, key ->
+                SettingsActivity.settingsContainer[key]?.Preference()
+                if (index < visibleKeys.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun groupSettingsIntoSections(settings: List<Any?>): List<SettingsSection> = remember(settings) {
+    val grouped = mutableListOf<SettingsSection>()
+    var currentSection: SettingsSection? = null
+    settings.forEach { item ->
+        if (item is Int) {
+            val section = SettingsSection(titleRes = item)
+            currentSection = section
+            grouped.add(section)
+        } else {
+            val section = currentSection ?: SettingsSection(titleRes = null).also {
+                currentSection = it
+                grouped.add(it)
+            }
+            section.keys.add(item)
+        }
+    }
+    grouped
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,6 +174,7 @@ fun <T: Any?> SearchScreen(
     itemContent: @Composable (T) -> Unit,
     icon: @Composable (() -> Unit)? = null,
     menu: List<Pair<String, () -> Unit>>? = null,
+    showBackButton: Boolean = true,
     content: @Composable (ColumnScope.() -> Unit)? = null,
 ) {
     // searchText and showSearch should have the same remember or rememberSaveable
@@ -131,15 +198,43 @@ fun <T: Any?> SearchScreen(
                 color = MaterialTheme.colorScheme.surfaceContainer,
             ) {
                 Column {
-                    if (showSearch) {
-                        TopAppBar(
-                            title = title,
-                            windowInsets = WindowInsets(0),
-                            navigationIcon = {
-                                BackButton { setShowSearch(false) }
+                    TopAppBar(
+                        title = title,
+                        windowInsets = WindowInsets(0),
+                        navigationIcon = {
+                            if (showBackButton || showSearch) {
+                                BackButton {
+                                    if (showSearch) setShowSearch(false)
+                                    else onClickBack()
+                                }
                             }
-                        )
-                    }
+                        },
+                        actions = {
+                            ThemeToggleButton()
+                            if (icon == null)
+                                IconButton(onClick = { setShowSearch(!showSearch) }) { SearchIcon() }
+                            else
+                                icon()
+                            if (menu != null)
+                                Box {
+                                    var showMenu by remember { mutableStateOf(false) }
+                                    IconButton(
+                                        onClick = { showMenu = true }
+                                    ) { Icon(painterResource(R.drawable.ic_arrow_left), "menu", Modifier.rotate(-90f)) }
+                                    DropdownMenu(
+                                        expanded = showMenu,
+                                        onDismissRequest = { showMenu = false }
+                                    ) {
+                                        menu.forEach {
+                                            DropdownMenuItem(
+                                                text = { Text(it.first) },
+                                                onClick = { showMenu = false; it.second() }
+                                            )
+                                        }
+                                    }
+                                }
+                        },
+                    )
                     ExpandableSearchField(
                         expanded = showSearch,
                         onDismiss = { setShowSearch(false) },
@@ -206,6 +301,29 @@ fun ExpandableSearchField(
             colors = colors,
             textStyle = contentTextDirectionStyle,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
+        )
+    }
+}
+
+/**
+ * Quick switch between the light and the dark appearance. Changing it also reloads the
+ * keyboard theme, so app and keyboard always match.
+ */
+@Composable
+fun ThemeToggleButton(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val isDark = isAppInDarkMode()
+    IconButton(
+        onClick = {
+            ThemeMode.toggle(context, isDark)
+            KeyboardSwitcher.getInstance().setThemeNeedsReload()
+        },
+        modifier = modifier
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_theme_toggle),
+            contentDescription = stringResource(R.string.theme_mode_toggle_description),
+            tint = if (isDark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

@@ -2,7 +2,11 @@
 package helium314.keyboard.settings.screens
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
+import android.os.SystemClock
+import android.provider.Settings as AndroidSettings
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -10,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -29,10 +35,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -55,10 +65,12 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.createPrefKeyForBooleanSettings
+import helium314.keyboard.latin.settings.findIndexOfDefaultSetting
 import helium314.keyboard.latin.utils.FoldableUtils
-import helium314.keyboard.latin.utils.Log
+import kotlin.math.roundToInt
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.getActivity
+import helium314.keyboard.latin.utils.ThemeMode
 import helium314.keyboard.latin.utils.getStringResourceOrName
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.previewDark
@@ -77,7 +89,6 @@ import helium314.keyboard.settings.preferences.SwitchPreference
 
 private data class ColorSwatchTheme(
     val id: String,
-    val name: String,
     val bgColor: Color,
     val keyColor: Color,
     val accentColor: Color,
@@ -85,61 +96,57 @@ private data class ColorSwatchTheme(
 )
 
 private val COLOR_SWATCHES = listOf(
-    ColorSwatchTheme(KeyboardTheme.THEME_BLACK, "Negro OLED Cian", Color(0xFF000000), Color(0xFF161B22), Color(0xFF00E5FF), Color.White),
-    ColorSwatchTheme(KeyboardTheme.THEME_OCEAN, "Azul Marino Noche", Color(0xFF0B132B), Color(0xFF1C2541), Color(0xFF3A86FF), Color.White),
-    ColorSwatchTheme(KeyboardTheme.THEME_VIOLETTE, "Púrpura Neón", Color(0xFF120A2A), Color(0xFF221545), Color(0xFFD800FF), Color.White),
-    ColorSwatchTheme(KeyboardTheme.THEME_CLOUDY, "Gris Neón", Color(0xFF191C24), Color(0xFF283040), Color(0xFFFF7181), Color.White),
-    ColorSwatchTheme(KeyboardTheme.THEME_DYNAMIC, "Material You", Color(0xFF1D1420), Color(0xFF2D1F33), Color(0xFFFF9100), Color.White),
-    ColorSwatchTheme(KeyboardTheme.THEME_LIGHT, "Blanco Puro", Color(0xFFF5F5F7), Color(0xFFFFFFFF), Color(0xFF0066FF), Color.Black)
+    ColorSwatchTheme(KeyboardTheme.THEME_BLACK, Color(0xFF000000), Color(0xFF161B22), Color(0xFF00E5FF), Color.White),
+    ColorSwatchTheme(KeyboardTheme.THEME_OCEAN, Color(0xFF0B132B), Color(0xFF1C2541), Color(0xFF3A86FF), Color.White),
+    ColorSwatchTheme(KeyboardTheme.THEME_VIOLETTE, Color(0xFF120A2A), Color(0xFF221545), Color(0xFFD800FF), Color.White),
+    ColorSwatchTheme(KeyboardTheme.THEME_CLOUDY, Color(0xFF191C24), Color(0xFF283040), Color(0xFFFF7181), Color.White),
+    ColorSwatchTheme(KeyboardTheme.THEME_DYNAMIC, Color(0xFF1D1420), Color(0xFF2D1F33), Color(0xFFFF9100), Color.White),
+    ColorSwatchTheme(KeyboardTheme.THEME_LIGHT, Color(0xFFF5F5F7), Color(0xFFFFFFFF), Color(0xFF0066FF), Color.Black)
 )
+
+@Composable
+internal fun rememberAppearanceSettingItems(): List<Any?> {
+    val ctx = LocalContext.current
+    val prefs = ctx.prefs()
+    val b = (ctx.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()
+    return remember(b?.value) {
+        listOf(
+            R.string.settings_screen_theme,
+            Settings.PREF_THEME_MODE,
+            Settings.PREF_THEME_STYLE,
+            Settings.PREF_ICON_STYLE,
+            Settings.PREF_THEME_KEY_BORDERS,
+            Settings.PREF_THEME_COLORS,
+            Settings.PREF_NAVBAR_COLOR,
+            SettingsWithoutKey.BACKGROUND_IMAGE,
+            R.string.settings_category_miscellaneous,
+            Settings.PREF_ENABLE_SPLIT_KEYBOARD,
+            if (prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_LANDSCAPE, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
+                || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
+                || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
+                || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED_LANDSCAPE, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
+            )
+                Settings.PREF_SPLIT_SPACER_SCALE_PREFIX else null,
+            if (prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS))
+                Settings.PREF_KEY_GAP_SCALE_PREFIX else null,
+            Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
+            Settings.PREF_SPACE_BAR_TEXT,
+            Settings.PREF_FONT_SCALE,
+            if (prefs.getInt(Settings.PREF_EMOJI_MAX_SDK, 0) >= 24)
+                Settings.PREF_EMOJI_SKIN_TONE else null,
+        )
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppearanceScreen(
     onClickBack: () -> Unit,
 ) {
-    val ctx = LocalContext.current
-    val prefs = ctx.prefs()
-    val b = (LocalContext.current.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()
-    if ((b?.value ?: 0) < 0)
-        Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
-    
-    val items = listOf(
-        R.string.settings_screen_theme,
-        Settings.PREF_THEME_STYLE,
-        Settings.PREF_ICON_STYLE,
-        Settings.PREF_CUSTOM_ICON_NAMES,
-        Settings.PREF_THEME_KEY_BORDERS,
-        Settings.PREF_THEME_COLORS,
-        Settings.PREF_NAVBAR_COLOR,
-        SettingsWithoutKey.BACKGROUND_IMAGE,
-        SettingsWithoutKey.BACKGROUND_IMAGE_LANDSCAPE,
-        R.string.settings_category_miscellaneous,
-        Settings.PREF_ENABLE_SPLIT_KEYBOARD,
-        if (prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_LANDSCAPE, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
-            || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
-            || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
-            || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED_LANDSCAPE, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
-        )
-            Settings.PREF_SPLIT_SPACER_SCALE_PREFIX else null,
-        if (prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS))
-            Settings.PREF_KEY_GAP_SCALE_PREFIX else null,
-        Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
-        Settings.PREF_SPACE_BAR_TEXT,
-        SettingsWithoutKey.CUSTOM_FONT,
-        Settings.PREF_FONT_SCALE,
-        if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS)) Settings.PREF_HINT_FONT_SCALE else null,
-        SettingsWithoutKey.CUSTOM_EMOJI_FONT,
-        Settings.PREF_EMOJI_FONT_SCALE,
-        if (prefs.getFloat(Settings.PREF_EMOJI_FONT_SCALE, Defaults.PREF_EMOJI_FONT_SCALE) != 1f)
-            Settings.PREF_EMOJI_KEY_FIT else null,
-        if (prefs.getInt(Settings.PREF_EMOJI_MAX_SDK, 0) >= 24)
-            Settings.PREF_EMOJI_SKIN_TONE else null,
-    )
     SearchSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.settings_screen_appearance),
-        settings = items
+        settings = rememberAppearanceSettingItems()
     )
 }
 
@@ -152,7 +159,7 @@ private fun LiveKeyboardTestField() {
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Text(
-            text = "Prueba del Teclado en Vivo",
+            text = stringResource(R.string.live_keyboard_test_title),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.primary
         )
@@ -163,7 +170,7 @@ private fun LiveKeyboardTestField() {
             value = testText,
             onValueChange = { testText = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Toca aquí para desplegar el teclado y probar...") },
+            placeholder = { Text(stringResource(R.string.live_keyboard_test_placeholder)) },
             singleLine = true,
             shape = RoundedCornerShape(14.dp)
         )
@@ -181,20 +188,21 @@ private fun ColorThemeSwatchesRow(
             .padding(vertical = 8.dp)
     ) {
         Text(
-            text = "Tema de Color Principal",
+            text = stringResource(R.string.main_color_theme_title),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
         )
 
+        val ctx = LocalContext.current
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(COLOR_SWATCHES) { swatch ->
+            items(COLOR_SWATCHES, key = { it.id }) { swatch ->
                 val isSelected = selectedThemeId.equals(swatch.id, ignoreCase = true)
                 val borderColor by animateColorAsState(
-                    targetValue = if (isSelected) swatch.accentColor else Color.White.copy(alpha = 0.2f),
+                    targetValue = if (isSelected) swatch.accentColor else MaterialTheme.colorScheme.outline,
                     label = "border"
                 )
 
@@ -236,7 +244,7 @@ private fun ColorThemeSwatchesRow(
                         }
 
                         Text(
-                            text = swatch.name,
+                            text = swatch.id.getStringResourceOrName("theme_name_", ctx),
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
                             color = swatch.textColor,
                             maxLines = 1
@@ -252,117 +260,211 @@ private fun ColorThemeSwatchesRow(
 private fun InteractiveKeyboardResizer() {
     val ctx = LocalContext.current
     val prefs = ctx.prefs()
+    val prefVersion = (ctx.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()?.value
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isFolded = FoldableUtils.isFolded
+    val isSplit = Settings.readSplitKeyboardEnabled(prefs, isLandscape, isFolded)
 
-    val heightPortraitKey = createPrefKeyForBooleanSettings(Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX, 0, 2)
-    val heightLandscapeKey = createPrefKeyForBooleanSettings(Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX, 1, 2)
-    val sidePaddingPortraitKey = createPrefKeyForBooleanSettings(Settings.PREF_SIDE_PADDING_SCALE_PREFIX, 0, 3)
-    val sidePaddingLandscapeKey = createPrefKeyForBooleanSettings(Settings.PREF_SIDE_PADDING_SCALE_PREFIX, 1, 3)
-
-    var heightScale by remember {
-        mutableFloatStateOf(prefs.getFloat(heightPortraitKey, 1.0f))
+    val heightIndex = remember(isLandscape, isFolded) {
+        findIndexOfDefaultSetting(isLandscape, isFolded)
     }
-    var sidePadding by remember {
-        mutableFloatStateOf(prefs.getFloat(sidePaddingPortraitKey, 0.0f))
+    val sidePaddingIndex = remember(isLandscape, isSplit, isFolded) {
+        findIndexOfDefaultSetting(isLandscape, isSplit, isFolded)
+    }
+    val heightKey = remember(heightIndex) {
+        createPrefKeyForBooleanSettings(Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX, heightIndex, 2)
+    }
+    val sidePaddingKey = remember(sidePaddingIndex) {
+        createPrefKeyForBooleanSettings(Settings.PREF_SIDE_PADDING_SCALE_PREFIX, sidePaddingIndex, 3)
     }
 
-    Surface(
+    val defaultHeight = Defaults.PREF_KEYBOARD_HEIGHT_SCALE[heightIndex]
+    val defaultSidePadding = Defaults.PREF_SIDE_PADDING_SCALE[sidePaddingIndex]
+
+    var heightScale by remember(heightKey) {
+        mutableFloatStateOf(prefs.getFloat(heightKey, defaultHeight).coerceIn(0.6f, 1.5f))
+    }
+    var sidePaddingScale by remember(sidePaddingKey) {
+        mutableFloatStateOf(prefs.getFloat(sidePaddingKey, defaultSidePadding).coerceIn(0f, 3f))
+    }
+    var isDragging by remember { mutableStateOf(false) }
+    var lastLiveReloadMs by remember { mutableLongStateOf(0L) }
+    var testText by remember { mutableStateOf("") }
+
+    LaunchedEffect(prefVersion, heightKey, sidePaddingKey) {
+        if (!isDragging) {
+            heightScale = prefs.getFloat(heightKey, defaultHeight).coerceIn(0.6f, 1.5f)
+            sidePaddingScale = prefs.getFloat(sidePaddingKey, defaultSidePadding).coerceIn(0f, 3f)
+        }
+    }
+
+    val defaultImeId = AndroidSettings.Secure.getString(ctx.contentResolver, AndroidSettings.Secure.DEFAULT_INPUT_METHOD)
+    val isCurrentPackageIme = defaultImeId?.startsWith("${ctx.packageName}/") == true
+    val isModified = heightScale != defaultHeight || sidePaddingScale != defaultSidePadding
+
+    fun commitLiveGeometry(key: String, value: Float, force: Boolean) {
+        val now = SystemClock.uptimeMillis()
+        if (!force && now - lastLiveReloadMs < 55L) return
+        lastLiveReloadMs = now
+        prefs.edit { putFloat(key, value) }
+        KeyboardSwitcher.getInstance().reloadKeyboardLive()
+    }
+
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)), RoundedCornerShape(24.dp)),
-        color = Color(0xFF0D0D0D)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Text(
+                text = stringResource(R.string.keyboard_size_adjust_title),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            if (isModified) {
+                TextButton(
+                    onClick = {
+                        heightScale = defaultHeight
+                        sidePaddingScale = defaultSidePadding
+                        prefs.edit {
+                            remove(heightKey)
+                            remove(sidePaddingKey)
+                        }
+                        KeyboardSwitcher.getInstance().reloadKeyboardLive()
+                    }
+                ) {
+                    Text(stringResource(R.string.button_default))
+                }
+            }
+        }
+
+        if (!isCurrentPackageIme) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable {
+                        (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showInputMethodPicker()
+                    },
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = RoundedCornerShape(12.dp),
             ) {
                 Text(
-                    text = "Ajuste Directo de Tamaño del Teclado",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White
+                    text = stringResource(R.string.keyboard_switch_active_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
+            }
+        }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = testText,
+            onValueChange = { testText = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.live_keyboard_test_placeholder)) },
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp)
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // Height scale slider for active orientation / folded state
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
                 Text(
-                    text = "${(heightScale * 100).toInt()}%",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    text = stringResource(R.string.keyboard_height_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "${(heightScale * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.primary
                 )
             }
+            Slider(
+                value = heightScale,
+                onValueChange = {
+                    isDragging = true
+                    heightScale = it
+                    commitLiveGeometry(heightKey, it, force = false)
+                },
+                onValueChangeFinished = {
+                    isDragging = false
+                    commitLiveGeometry(heightKey, heightScale, force = true)
+                },
+                valueRange = 0.6f..1.5f
+            )
+        }
 
-            Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
-            // Height Scale Slider - Optimized performance: updates prefs onValueChangeFinished
-            Column(modifier = Modifier.fillMaxWidth()) {
+        // Side padding scale multiplier (0..3 -> multiplies theme's 8%p base padding)
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
                 Text(
-                    text = "Altura del Teclado",
+                    text = stringResource(R.string.keyboard_side_padding_title),
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.8f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Slider(
-                    value = heightScale,
-                    onValueChange = { newValue -> heightScale = newValue },
-                    onValueChangeFinished = {
-                        prefs.edit {
-                            putFloat(heightPortraitKey, heightScale)
-                            putFloat(heightLandscapeKey, heightScale)
-                        }
-                        KeyboardSwitcher.getInstance().setThemeNeedsReload()
-                    },
-                    valueRange = 0.6f..1.5f
+                Text(
+                    text = "${(sidePaddingScale * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
+            Slider(
+                value = sidePaddingScale,
+                onValueChange = {
+                    isDragging = true
+                    sidePaddingScale = it
+                    commitLiveGeometry(sidePaddingKey, it, force = false)
+                },
+                onValueChangeFinished = {
+                    isDragging = false
+                    commitLiveGeometry(sidePaddingKey, sidePaddingScale, force = true)
+                },
+                valueRange = 0f..3f
+            )
+        }
 
-            Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-            // Side Padding Slider - Optimized performance: updates prefs onValueChangeFinished
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Relleno Lateral",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "${sidePadding.toInt()} dp",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-                Slider(
-                    value = sidePadding,
-                    onValueChange = { newValue -> sidePadding = newValue },
-                    onValueChangeFinished = {
-                        prefs.edit {
-                            putFloat(sidePaddingPortraitKey, sidePadding)
-                            putFloat(sidePaddingLandscapeKey, sidePadding)
-                        }
-                        KeyboardSwitcher.getInstance().setThemeNeedsReload()
-                    },
-                    valueRange = 0f..40f
-                )
-            }
+        // Proportional visual preview: reflects both height scale and 8%p * sidePaddingScale margins
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(166.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            val previewHeight = (104.dp * heightScale).coerceIn(62.dp, 156.dp)
+            val previewSideMargin = (maxWidth * (0.08f * sidePaddingScale)).coerceAtMost(maxWidth * 0.28f)
+            val keyHeight = ((previewHeight - 28.dp) / 4f).coerceAtLeast(10.dp)
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Visual Canvas Preview
-            Box(
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(120.dp)
-                    .padding(horizontal = sidePadding.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF181C24))
-                    .border(BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)), RoundedCornerShape(16.dp)),
-                contentAlignment = Alignment.Center
+                    .padding(horizontal = previewSideMargin)
+                    .height(previewHeight),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
             ) {
                 Column(
                     modifier = Modifier
@@ -373,15 +475,27 @@ private fun InteractiveKeyboardResizer() {
                     repeat(3) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            repeat(10) {
+                            repeat(5) {
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(18.dp)
+                                        .height(keyHeight)
                                         .clip(CircleShape)
-                                        .background(Color(0xFF283040))
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                )
+                            }
+                            if (isSplit) {
+                                Spacer(modifier = Modifier.width(12.dp))
+                            }
+                            repeat(5) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(keyHeight)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                 )
                             }
                         }
@@ -389,28 +503,28 @@ private fun InteractiveKeyboardResizer() {
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Box(
                             modifier = Modifier
                                 .weight(2f)
-                                .height(20.dp)
+                                .height(keyHeight)
                                 .clip(CircleShape)
-                                .background(Color(0xFF283040))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         )
                         Box(
                             modifier = Modifier
                                 .weight(5f)
-                                .height(20.dp)
+                                .height(keyHeight)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primary)
                         )
                         Box(
                             modifier = Modifier
                                 .weight(2f)
-                                .height(20.dp)
+                                .height(keyHeight)
                                 .clip(CircleShape)
-                                .background(Color(0xFF283040))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         )
                     }
                 }
@@ -420,6 +534,23 @@ private fun InteractiveKeyboardResizer() {
 }
 
 fun createAppearanceSettings(context: Context) = listOf(
+    // light/dark quick choice, available right at the top of the appearance settings
+    Setting(context, Settings.PREF_THEME_MODE, R.string.theme_mode, R.string.theme_mode_summary) { setting ->
+        val ctx = LocalContext.current
+        val items = ThemeMode.all.map {
+            ctx.getString(
+                when (it) {
+                    ThemeMode.LIGHT -> R.string.theme_mode_light
+                    ThemeMode.DARK -> R.string.theme_mode_dark
+                    else -> R.string.theme_mode_system
+                }
+            ) to it
+        }
+        ListPreference(setting, items, Defaults.PREF_THEME_MODE) {
+            KeyboardIconsSet.needsReload = true
+            KeyboardSwitcher.getInstance().setThemeNeedsReload()
+        }
+    },
     Setting(context, Settings.PREF_THEME_COLORS, R.string.theme_colors) { setting ->
         val ctx = LocalContext.current
         val prefs = ctx.prefs()
@@ -435,6 +566,9 @@ fun createAppearanceSettings(context: Context) = listOf(
                         putString(Settings.PREF_THEME_COLORS, swatch.id)
                         putString(Settings.PREF_THEME_COLORS_NIGHT, swatch.id)
                         putBoolean(Settings.PREF_THEME_DAY_NIGHT, false)
+                        // the swatch is a fixed color scheme, so it must not be overridden by the
+                        // forced light/dark selection
+                        putString(Settings.PREF_THEME_MODE, ThemeMode.SYSTEM)
                     }
                     KeyboardIconsSet.needsReload = true
                     KeyboardSwitcher.getInstance().setThemeNeedsReload()

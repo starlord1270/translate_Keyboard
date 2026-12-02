@@ -61,6 +61,7 @@ import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.TypefaceUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.WeakHashMap;
@@ -106,7 +107,6 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     private final KeyPreviewChoreographer mKeyPreviewChoreographer;
 
     // More keys keyboard
-    private final Paint mBackgroundDimAlphaPaint = new Paint(); // todo: not used at all
     private final View mPopupKeysKeyboardContainer;
     private final View mPopupKeysKeyboardForActionContainer;
     private final WeakHashMap<Key, Keyboard> mPopupKeysKeyboardCache = new WeakHashMap<>();
@@ -160,10 +160,6 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
                 && !forceNonDistinctMultitouch;
         mNonDistinctMultitouchHelper = hasDistinctMultitouch ? null : new NonDistinctMultitouchHelper();
 
-        final int backgroundDimAlpha = mainKeyboardViewAttr.getInt(
-                R.styleable.MainKeyboardView_backgroundDimAlpha, 0);
-        mBackgroundDimAlphaPaint.setColor(Color.BLACK);
-        mBackgroundDimAlphaPaint.setAlpha(backgroundDimAlpha);
         mLanguageOnSpacebarTextRatio = mainKeyboardViewAttr.getFraction(
                 R.styleable.MainKeyboardView_languageOnSpacebarTextRatio, 1, 1, 1.0f)
                 * Settings.getValues().mFontSizeMultiplier;
@@ -749,9 +745,9 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         // avoid showing same language twice
         final List<Locale> secondaryLocalesToUse = withoutDuplicateLanguages(secondaryLocales, subtype.getLocale().getLanguage());
         if (!secondaryLocalesToUse.isEmpty()) {
-            StringBuilder sb = new StringBuilder(subtype.getMiddleDisplayName());
+            final StringBuilder sb = new StringBuilder(subtype.getMiddleDisplayName());
             final Locale displayLocale = ConfigurationCompatKt.locale(getResources().getConfiguration());
-            for (Locale locale : secondaryLocales) {
+            for (Locale locale : secondaryLocalesToUse) {
                 sb.append(" - ");
                 sb.append(locale.getDisplayLanguage(displayLocale));
             }
@@ -761,7 +757,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
             }
             sb.setLength(0);
             sb.append(subtype.getLocale().getLanguage().toUpperCase(displayLocale));
-            for (Locale locale : secondaryLocales) {
+            for (Locale locale : secondaryLocalesToUse) {
                 sb.append(" - ");
                 sb.append(locale.getLanguage().toUpperCase(displayLocale));
             }
@@ -786,19 +782,27 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         return "";
     }
 
-    private List<Locale> withoutDuplicateLanguages(List<Locale> locales, String mainLanguage) {
-        ArrayList<String> languages = new ArrayList<String>() {{ add(mainLanguage); }};
-        ArrayList<Locale> newLocales = new ArrayList<>();
-        for (Locale locale : locales) {
-            boolean keep = true;
-            for (String language : languages) {
-                if (locale.getLanguage().equals(language))
-                    keep = false;
-            }
-            if (!keep)
+    private List<Locale> withoutDuplicateLanguages(final List<Locale> locales, final String mainLanguage) {
+        if (locales.isEmpty()) {
+            return Collections.emptyList();
+        }
+        final ArrayList<Locale> newLocales = new ArrayList<>(locales.size());
+        for (int i = 0, size = locales.size(); i < size; i++) {
+            final Locale locale = locales.get(i);
+            final String lang = locale.getLanguage();
+            if (lang.equals(mainLanguage)) {
                 continue;
-            languages.add(locale.getLanguage());
-            newLocales.add(locale);
+            }
+            boolean duplicate = false;
+            for (int j = 0, addedSize = newLocales.size(); j < addedSize; j++) {
+                if (newLocales.get(j).getLanguage().equals(lang)) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (!duplicate) {
+                newLocales.add(locale);
+            }
         }
         return newLocales;
     }
@@ -819,9 +823,12 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         } else if (DebugFlags.DEBUG_ENABLED) {
             final String l = KeyboardSwitcher.getInstance().getLocaleAndConfidenceInfo();
             spaceText = l != null ? l : layoutLanguageOnSpacebar(paint, keyboard.mId.getSubtype(), width);
-        }
-        else
+        } else {
             spaceText = layoutLanguageOnSpacebar(paint, keyboard.mId.getSubtype(), width);
+        }
+        if (spaceText.isEmpty()) {
+            return;
+        }
         paint.setTypeface(KeyboardTypeface.resolve(spaceText, Typeface.DEFAULT));
         // Draw language text with shadow
         final float descent = paint.descent();
@@ -837,7 +844,9 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         paint.setAlpha(mLanguageOnSpacebarAnimAlpha);
         if (!fitsTextIntoWidth(width, spaceText, paint)) {
             final float textWidth = TypefaceUtils.getStringWidth(spaceText, paint);
-            paint.setTextScaleX((width - mLanguageOnSpacebarHorizontalMargin * 2) / textWidth);
+            if (textWidth > 0f) {
+                paint.setTextScaleX((width - mLanguageOnSpacebarHorizontalMargin * 2) / textWidth);
+            }
         }
         canvas.drawText(spaceText, width / 2f, baseline - descent, paint);
         paint.clearShadowLayer();

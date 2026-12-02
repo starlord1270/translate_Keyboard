@@ -33,7 +33,11 @@ class DicNodeVector {
 #else
     static const int DEFAULT_NODES_SIZE_FOR_OPTIMIZATION = 60;
 #endif
-    AK_FORCE_INLINE DicNodeVector() : mDicNodes(), mLock(false) {}
+    AK_FORCE_INLINE DicNodeVector() : mDicNodes(), mLock(false) {
+#ifndef FLAG_DBG
+        mDicNodes.reserve(DEFAULT_NODES_SIZE_FOR_OPTIMIZATION);
+#endif
+    }
 
     // Specify the capacity of the vector
     AK_FORCE_INLINE DicNodeVector(const int size) : mDicNodes(), mLock(false) {

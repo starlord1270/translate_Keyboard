@@ -60,18 +60,19 @@ public final class TypefaceUtils {
     }
 
     private static int getCharGeometryCacheKey(final char referenceChar, final Paint paint) {
-        final int labelSize = (int)paint.getTextSize();
+        final int labelSize = (int) paint.getTextSize();
         final Typeface face = paint.getTypeface();
-        final int codePointOffset = referenceChar << 15;
-        if (face == Typeface.DEFAULT) {
-            return codePointOffset + labelSize;
+        final int faceTag;
+        if (face == null || face == Typeface.DEFAULT) {
+            faceTag = 0;
         } else if (face == Typeface.DEFAULT_BOLD) {
-            return codePointOffset + labelSize + 0x1000;
+            faceTag = 1;
         } else if (face == Typeface.MONOSPACE) {
-            return codePointOffset + labelSize + 0x2000;
+            faceTag = 2;
         } else {
-            return codePointOffset + labelSize;
+            faceTag = 3 + (System.identityHashCode(face) & 0x7F);
         }
+        return (referenceChar << 20) | ((labelSize & 0xFFF) << 8) | (faceTag & 0xFF);
     }
 
     public static float getReferenceCharHeight(final Paint paint) {

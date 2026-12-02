@@ -4,7 +4,7 @@
     SPDX-License-Identifier: Apache-2.0
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="spoken_use_headphones">"Conecta un auricular para escuchar las contraseñas en voz alta."</string>
+    <string name="spoken_use_headphones">"Conecta unos auriculares para escuchar en voz alta las teclas de las contraseñas."</string>
     <string name="spoken_current_text_is">"El texto actual es %s"</string>
     <string name="spoken_no_text_entered">"No se ha introducido texto"</string>
     <string name="spoken_auto_correct">"<xliff:g id="KEY_NAME">%1$s</xliff:g> corrige <xliff:g id="ORIGINAL_WORD">%2$s</xliff:g> a <xliff:g id="CORRECTED_WORD">%3$s</xliff:g>"</string>
@@ -21,7 +21,7 @@
     <string name="spoken_description_to_alpha">"Letras"</string>
     <string name="spoken_description_to_numeric">"Números"</string>
     <string name="spoken_description_settings">"Ajustes"</string>
-    <string name="spoken_description_tab">"Pestaña"</string>
+    <string name="spoken_description_tab">"Tabulador"</string>
     <string name="spoken_description_space">"Espacio"</string>
     <string name="spoken_description_mic">"Entrada de voz"</string>
     <string name="spoken_description_emoji">"Emojis"</string>
@@ -39,7 +39,7 @@
     <string name="spoken_description_mode_phone">"Modo de teléfono"</string>
     <string name="spoken_description_mode_phone_shift">"Modo de símbolos de teléfono"</string>
     <string name="announce_keyboard_hidden">"Teclado oculto"</string>
-    <string name="announce_keyboard_mode">"Mostrando teclado de <xliff:g id="KEYBOARD_MODE">%s</xliff:g>"</string>
+    <string name="announce_keyboard_mode">"Mostrando el teclado en modo <xliff:g id="KEYBOARD_MODE">%s</xliff:g>"</string>
     <string name="keyboard_mode_date">"fecha"</string>
     <string name="keyboard_mode_date_time">"fecha y hora"</string>
     <string name="keyboard_mode_email">"correo electrónico"</string>
@@ -61,7 +61,7 @@
     <string name="spoken_description_emoji_category_emoticons">"Emoticonos"</string>
     <string name="spoken_description_upper_case">"<xliff:g id="LOWER_LETTER">%s</xliff:g> mayúscula"</string>
     <string name="spoken_letter_0049">"I mayúscula"</string>
-    <string name="spoken_letter_0130">"I maýuscula, punto superior"</string>
+    <string name="spoken_letter_0130">"I mayúscula, punto superior"</string>
     <string name="spoken_open_popup_keys_keyboard">"Caracteres alternativos disponibles"</string>
     <string name="spoken_close_popup_keys_keyboard">"Los caracteres alternativos se descartarán"</string>
     <string name="spoken_open_more_suggestions">"Sugerencias alternativas disponibles"</string>

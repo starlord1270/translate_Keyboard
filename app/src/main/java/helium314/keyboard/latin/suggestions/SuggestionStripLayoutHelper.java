@@ -84,6 +84,7 @@ final class SuggestionStripLayoutHelper {
     private final int mCenterPositionInStrip;
     private final int mTypedWordPositionWhenAutocorrect;
     private final Drawable mMoreSuggestionsHint;
+    private final String mSpokenEmptySuggestion;
     private static final String MORE_SUGGESTIONS_HINT = "…";
 
     private static final CharacterStyle BOLD_SPAN = new StyleSpan(Typeface.BOLD);
@@ -141,6 +142,7 @@ final class SuggestionStripLayoutHelper {
         mMoreSuggestionsHint = getMoreSuggestionsHint(res,
                 res.getDimension(R.dimen.config_more_suggestions_hint_text_size),
                 colorMoreSuggestionsHint);
+        mSpokenEmptySuggestion = res.getString(R.string.spoken_empty_suggestion);
         mCenterPositionInStrip = mSuggestionsCountInStrip / 2;
         // Assuming there are at least three suggestions. Also, note that the suggestions are
         // laid out according to script direction, so this is left of the center for LTR scripts
@@ -410,9 +412,7 @@ final class SuggestionStripLayoutHelper {
         // {@link StyleSpan} in a content description may cause an issue of TTS/TalkBack.
         // Use a simple {@link String} to avoid the issue.
         wordView.setContentDescription(
-                TextUtils.isEmpty(word)
-                    ? context.getResources().getString(R.string.spoken_empty_suggestion)
-                    : word.toString());
+                TextUtils.isEmpty(word) ? mSpokenEmptySuggestion : word.toString());
         final CharSequence text = getEllipsizedTextWithSettingScaleX(
                 word, width, wordView.getPaint());
         final float scaleX = wordView.getTextScaleX();

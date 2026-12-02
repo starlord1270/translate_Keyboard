@@ -17,6 +17,8 @@
 #ifndef LATINIME_JNI_DATA_UTILS_H
 #define LATINIME_JNI_DATA_UTILS_H
 
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "defines.h"
@@ -41,31 +43,52 @@ class JniDataUtils {
         env->GetIntArrayRegion(array, 0 /* start */, arrayLength, outVector->data());
     }
 
+    static bool jstringToUtf8(JNIEnv *env, jstring str, std::string *const outString) {
+        if (!str || !outString) {
+            return false;
+        }
+        const jsize utf8Length = env->GetStringUTFLength(str);
+        if (utf8Length < 0) {
+            outString->clear();
+            return false;
+        }
+        outString->resize(static_cast<size_t>(utf8Length));
+        if (utf8Length > 0) {
+            env->GetStringUTFRegion(str, 0, env->GetStringLength(str), &(*outString)[0]);
+        }
+        return true;
+    }
+
     static DictionaryHeaderStructurePolicy::AttributeMap constructAttributeMap(JNIEnv *env,
             jobjectArray attributeKeyStringArray, jobjectArray attributeValueStringArray) {
         DictionaryHeaderStructurePolicy::AttributeMap attributeMap;
+        if (!attributeKeyStringArray || !attributeValueStringArray) {
+            return attributeMap;
+        }
         const int keyCount = env->GetArrayLength(attributeKeyStringArray);
+        std::string keyChars;
+        std::string valueChars;
         for (int i = 0; i < keyCount; i++) {
             jstring keyString = static_cast<jstring>(
                     env->GetObjectArrayElement(attributeKeyStringArray, i));
-            const jsize keyUtf8Length = env->GetStringUTFLength(keyString);
-            char keyChars[keyUtf8Length + 1];
-            env->GetStringUTFRegion(keyString, 0, env->GetStringLength(keyString), keyChars);
+            const bool hasKey = jstringToUtf8(env, keyString, &keyChars);
             env->DeleteLocalRef(keyString);
-            keyChars[keyUtf8Length] = '\0';
+            if (!hasKey) {
+                continue;
+            }
             DictionaryHeaderStructurePolicy::AttributeMap::key_type key;
-            HeaderReadWriteUtils::insertCharactersIntoVector(keyChars, &key);
+            HeaderReadWriteUtils::insertCharactersIntoVector(keyChars.c_str(), &key);
 
             jstring valueString = static_cast<jstring>(
                     env->GetObjectArrayElement(attributeValueStringArray, i));
-            const jsize valueUtf8Length = env->GetStringUTFLength(valueString);
-            char valueChars[valueUtf8Length + 1];
-            env->GetStringUTFRegion(valueString, 0, env->GetStringLength(valueString), valueChars);
+            const bool hasValue = jstringToUtf8(env, valueString, &valueChars);
             env->DeleteLocalRef(valueString);
-            valueChars[valueUtf8Length] = '\0';
+            if (!hasValue) {
+                continue;
+            }
             DictionaryHeaderStructurePolicy::AttributeMap::mapped_type value;
-            HeaderReadWriteUtils::insertCharactersIntoVector(valueChars, &value);
-            attributeMap[key] = value;
+            HeaderReadWriteUtils::insertCharactersIntoVector(valueChars.c_str(), &value);
+            attributeMap.emplace(std::move(key), std::move(value));
         }
         return attributeMap;
     }
@@ -113,6 +136,7 @@ class JniDataUtils {
             }
             jsize prevWordLength = env->GetArrayLength(prevWord);
             if (prevWordLength > MAX_WORD_LENGTH) {
+                env->DeleteLocalRef(prevWord);
                 continue;
             }
             env->GetIntArrayRegion(prevWord, 0, prevWordLength, prevWordCodePoints[i]);

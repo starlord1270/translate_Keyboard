@@ -252,21 +252,24 @@ public final class WordComposer {
     public boolean moveCursorByAndReturnIfInsideComposingWord(final int expectedMoveAmount) {
         int actualMoveAmount = 0;
         int cursorPos = mCursorPositionWithinWord;
-        // TODO: Don't make that copy. We can do this directly from mTypedWordCache.
-        final int[] codePoints = StringUtils.toCodePointArray(mTypedWordCache);
+        int charIndex = Character.offsetByCodePoints(mTypedWordCache, 0, cursorPos);
         if (expectedMoveAmount >= 0) {
             // Moving the cursor forward for the expected amount or until the end of the word has
             // been reached, whichever comes first.
-            while (actualMoveAmount < expectedMoveAmount && cursorPos < codePoints.length) {
-                actualMoveAmount += Character.charCount(codePoints[cursorPos]);
+            while (actualMoveAmount < expectedMoveAmount && cursorPos < mCodePointSize) {
+                final int charCount = Character.charCount(Character.codePointAt(mTypedWordCache, charIndex));
+                charIndex += charCount;
+                actualMoveAmount += charCount;
                 ++cursorPos;
             }
         } else {
             // Moving the cursor backward for the expected amount or until the start of the word
             // has been reached, whichever comes first.
             while (actualMoveAmount > expectedMoveAmount && cursorPos > 0) {
+                final int charCount = Character.charCount(Character.codePointBefore(mTypedWordCache, charIndex));
+                charIndex -= charCount;
+                actualMoveAmount -= charCount;
                 --cursorPos;
-                actualMoveAmount -= Character.charCount(codePoints[cursorPos]);
             }
         }
         // If the actual and expected amounts differ, we crossed the start or the end of the word

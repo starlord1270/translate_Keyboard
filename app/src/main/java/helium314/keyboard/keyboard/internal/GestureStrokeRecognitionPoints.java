@@ -230,8 +230,7 @@ public final class GestureStrokeRecognitionPoints {
         final int dist = getDistance(lastX, lastY, x, y);
         final int msecs = time - mEventTimes.get(lastIndex);
         if (msecs > 0) {
-            final int pixels = getDistance(lastX, lastY, x, y);
-            final int pixelsPerSec = pixels * MSEC_PER_SEC;
+            final int pixelsPerSec = dist * MSEC_PER_SEC;
             if (DEBUG_SPEED) {
                 final float speed = (float)pixelsPerSec / msecs / mKeyWidth;
                 Log.d(TAG, String.format(Locale.US, "[%d] detectFastMove: speed=%5.2f", mPointerId, speed));

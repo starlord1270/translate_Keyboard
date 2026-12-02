@@ -264,8 +264,8 @@ class DeadKeyCombiner : Combiner {
                 lastEvent = Event.createHardwareKeypressEvent(codePoint, originalEvent.keyCode, 0, lastEvent, false)
                 index -= Character.charCount(codePoint)
             } while (index > 0)
-            // can't be null because
-            return lastEvent!!
+            // can't be null because index > 0 guaranteed at least one iteration
+            return lastEvent
         }
     }
 }

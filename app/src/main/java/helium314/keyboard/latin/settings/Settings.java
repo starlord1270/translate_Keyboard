@@ -60,9 +60,17 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_THEME_COLORS_NIGHT = "theme_colors_night";
     public static final String PREF_THEME_KEY_BORDERS = "theme_key_borders";
     public static final String PREF_THEME_DAY_NIGHT = "theme_auto_day_night";
+    public static final String PREF_USE_BACKGROUND_IMAGE = "use_background_image";
+    /** "system", "light" or "dark", see helium314.keyboard.latin.utils.ThemeMode */
+    public static final String PREF_THEME_MODE = "theme_mode";
     public static final String PREF_USER_COLORS_PREFIX = "user_colors_";
     public static final String PREF_USER_ALL_COLORS_PREFIX = "user_all_colors_";
     public static final String PREF_USER_MORE_COLORS_PREFIX = "user_more_colors_";
+
+    // translation (Translate Keyboard fork)
+    public static final String PREF_TRANSLATION_SOURCE_LANGUAGE = "translation_source_language";
+    public static final String PREF_TRANSLATION_TARGET_LANGUAGE = "translation_target_language";
+    public static final String PREF_TRANSLATION_USE_SYSTEM_ENGINE = "translation_use_system_engine";
 
     public static final String PREF_CUSTOM_ICON_NAMES = "custom_icon_names";
     public static final String PREF_TOOLBAR_CUSTOM_KEY_CODES = "toolbar_custom_key_codes";
@@ -205,6 +213,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
 
     public static final String PREF_VERSION_CODE = "version_code";
     public static final String PREF_LIBRARY_CHECKSUM = "lib_checksum";
+    public static final String PREF_BACKUP_FOLDER_URI = "backup_folder_uri";
     public static final String PREF_SAVE_SUBTYPE_PER_APP = "save_subtype_per_app";
     public static final String PREF_SAVED_APP_SUBTYPE_PREFIX = "saved_app_subtype_";
 
@@ -222,7 +231,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     private static boolean reloadOnChanged(String key) {
         return switch (key) {
             case PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID, PREF_LAST_SHOWN_EMOJI_CATEGORY_ID, PREF_RECENT_EMOJIS,
-                 PREF_DONT_SHOW_MISSING_DICTIONARY_DIALOG, PREF_SELECTED_SUBTYPE -> false;
+                 PREF_DONT_SHOW_MISSING_DICTIONARY_DIALOG, PREF_SELECTED_SUBTYPE, PREF_BACKUP_FOLDER_URI -> false;
             default -> !key.startsWith(PREF_SAVED_APP_SUBTYPE_PREFIX) && !key.startsWith("floating_pos");
         };
     }
@@ -497,6 +506,9 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     }
 
     @Nullable public static Drawable readUserBackgroundImage(final Context context, final boolean night) {
+        final SharedPreferences prefs = sInstance.mPrefs != null ? sInstance.mPrefs : KtxKt.prefs(context);
+        if (!prefs.getBoolean(PREF_USE_BACKGROUND_IMAGE, Defaults.PREF_USE_BACKGROUND_IMAGE))
+            return null;
         final boolean landscape = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         final int index = (night ? 1 : 0) + (landscape ? 2 : 0);
         if (sCachedBackgroundImages[index] != null) return sCachedBackgroundImages[index];
@@ -504,6 +516,11 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
         File image = getCustomBackgroundFile(context, night, landscape);
         if (!image.isFile() && landscape)
             image = getCustomBackgroundFile(context, night, false); // fall back to portrait image for historic reasons
+        if (!image.isFile() && night) {
+            image = getCustomBackgroundFile(context, false, landscape);
+            if (!image.isFile() && landscape)
+                image = getCustomBackgroundFile(context, false, false);
+        }
         if (!image.isFile()) return null;
         try {
             sCachedBackgroundImages[index] = new BitmapDrawable(context.getResources(), BitmapFactory.decodeFile(image.getAbsolutePath()));
